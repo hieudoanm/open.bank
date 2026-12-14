@@ -22,7 +22,18 @@ const APP = 'https://app.open.bank';
 
 const BASE = process.env.NODE_ENV === 'production' ? '/open.bank' : '';
 
-type TokKind = 'prompt' | 'cmd' | 'flag' | 'dim' | 'ok' | 'out';
+type TokKind =
+  | 'prompt'
+  | 'cmd'
+  | 'flag'
+  | 'dim'
+  | 'ok'
+  | 'out'
+  | 'str'
+  | 'key'
+  | 'url'
+  | 'err';
+
 interface Tok {
   t: string;
   c?: TokKind;
@@ -38,6 +49,7 @@ const TK: Record<TokKind, string> = {
   dim: 'text-neutral-content/50',
   ok: 'text-gray-200',
   err: 'text-red-400',
+  out: 'text-gray-200',
 };
 
 const Terminal: FC<{ lines: Tok[][]; caption?: string }> = ({

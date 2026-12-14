@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "files": {
+    "packages/landing/.turbo/turbo-typecheck.log": {
+      "size": 16,
+      "mtime_nanos": 1797240815569417701,
+      "mode": 420,
+      "is_dir": false
+    }
+  },
+  "order": ["packages/landing/.turbo/turbo-typecheck.log"]
+}
