@@ -11,3 +11,5 @@ __pycache__/
 
 # tracers
 .tracers/cache/
+
+.turbo
