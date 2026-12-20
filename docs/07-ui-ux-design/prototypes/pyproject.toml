@@ -1,6 +1,6 @@
 [project]
 name = "open-bank-design"
-version = "0.1.0"
+version = "0.0.1"
 description = "Open Bank design screenshot generation"
 requires-python = ">=3.12"
 dependencies = [
