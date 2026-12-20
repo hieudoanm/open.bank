@@ -1,4 +1,7 @@
-name: CI
+name: CI / Server
+
+permissions:
+  contents: read
 
 on:
   push:
@@ -9,11 +12,8 @@ on:
       - master
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-server-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -45,7 +45,6 @@ jobs:
           go build ./...
           cd "$GITHUB_WORKSPACE"
           bash scripts/coverage/backend.sh works/${{ matrix.service }}
-
   frontend:
     runs-on: ubuntu-latest
     steps:
