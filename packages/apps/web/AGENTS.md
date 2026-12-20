@@ -1,4 +1,4 @@
-# AGENTS.md — packages/app
+# AGENTS.md — packages/apps/web
 
 React + TypeScript frontend (Vite + Vitest + Playwright) for Open Bank.
 Strict TypeScript, no `any`; TanStack Query for all API access; every data

@@ -9,21 +9,21 @@ help:
 
 build:
 	@for d in works/*; do (cd $$d && go build ./...); done
-	@cd packages/app && pnpm build
+	@cd packages/apps/web && pnpm build
 
 test:
 	@bash scripts/coverage/backend.sh --all
-	@cd packages/app && pnpm test
+	@cd packages/apps/web && pnpm test
 
 lint:
 	@for d in works/*; do \
 		(cd $$d && test -z "$$(gofmt -l .)" && go vet ./...) || exit 1; \
 	done
-	@cd packages/app && pnpm lint && pnpm format:check
+	@cd packages/apps/web && pnpm lint && pnpm format:check
 
 typecheck:
 	@for d in works/*; do (cd $$d && go vet ./...); done
-	@cd packages/app && pnpm typecheck
+	@cd packages/apps/web && pnpm typecheck
 
 compose-up:
 	docker compose up -d --build
@@ -38,4 +38,4 @@ compose-ps:
 	docker compose ps
 
 clean:
-	@rm -rf packages/app/dist packages/app/node_modules/.cache
+	@rm -rf packages/apps/web/dist packages/apps/web/node_modules/.cache

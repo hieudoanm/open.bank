@@ -78,7 +78,7 @@ works/<service>/
 ## 2. Frontend Test Structure
 
 ```text
-packages/app/
+packages/apps/web/
 ├── src/
 │   ├── components/
 │   │   ├── auth/

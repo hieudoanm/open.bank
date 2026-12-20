@@ -49,7 +49,7 @@ Rules:
 ### Frontend
 
 ```dockerfile
-# packages/app/Dockerfile
+# packages/apps/web/Dockerfile
 FROM node:24.22.0-alpine AS build
 WORKDIR /src
 COPY package.json pnpm-lock.yaml ./
@@ -192,7 +192,7 @@ services:
 
   frontend:
     build:
-      context: ./packages/app
+      context: ./packages/apps/web
       dockerfile: Dockerfile
     depends_on:
       - api-gateway

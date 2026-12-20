@@ -4,7 +4,7 @@
 
 - Docker and Docker Compose (v2.0+)
 - Go (version declared in each service's `go.mod`; Go 1.22+ required)
-- Node.js (version pinned in `packages/app/package.json` `engines` and CI)
+- Node.js (version pinned in `packages/apps/web/package.json` `engines` and CI)
 - pnpm
 - GNU Make (optional, for convenience commands)
 - Git (v2.30+)
@@ -97,7 +97,7 @@ service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`, `api-gateway`
 
 - **frontend**: React frontend served by nginx from the production build
   - Port: 3000 (host) → 80 (nginx)
-  - Build context: `./packages/app`
+  - Build context: `./packages/apps/web`
   - Dependencies: api-gateway
   - Environment: the API base URL is compiled into the bundle at build time from `VITE_API_BASE` (empty by default = same-origin; nginx proxies `/api` to the gateway)
 
@@ -220,7 +220,7 @@ cd works/transactions && go run cmd/api/main.go
 ### Frontend Development (Hot Module Replacement)
 
 ```bash
-cd packages/app
+cd packages/apps/web
 pnpm dev
 ```
 

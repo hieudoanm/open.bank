@@ -322,7 +322,7 @@ services:
 
   frontend:
     build:
-      context: ./packages/app
+      context: ./packages/apps/web
     ports:
       - '${FRONTEND_PORT:-3000}:80'
     depends_on:

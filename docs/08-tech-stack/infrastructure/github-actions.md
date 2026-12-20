@@ -151,7 +151,7 @@ Rules:
         if: always()
         with:
           name: playwright-report
-          path: packages/app/playwright-report/
+          path: packages/apps/web/playwright-report/
 ````
 
 Rules:

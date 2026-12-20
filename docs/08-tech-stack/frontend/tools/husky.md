@@ -34,8 +34,8 @@ Compose lint-staged for staged-file-only checks to keep `pre-commit` fast:
 ```json
 {
   "lint-staged": {
-    "packages/app/src/**/*.{ts,tsx}": [
-      "pnpm -C packages/app exec tsc --noEmit --skipLibCheck"
+    "packages/apps/web/src/**/*.{ts,tsx}": [
+      "pnpm -C packages/apps/web exec tsc --noEmit --skipLibCheck"
     ]
   }
 }

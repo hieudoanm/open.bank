@@ -60,7 +60,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Build and test
         run: |
-          cd packages/app
+          cd packages/apps/web
           pnpm install --no-frozen-lockfile
           pnpm typecheck
           pnpm lint

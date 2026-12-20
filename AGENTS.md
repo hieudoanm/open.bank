@@ -54,7 +54,7 @@ service APIs, and Kafka. Do not create empty placeholder modules.
 ```bash
 make                    # root Makefile convenience targets
 cd works && go build ./... && go test ./...
-cd packages/app && pnpm install && pnpm dev
+cd packages/apps/web && pnpm install && pnpm dev
 cd packages/landing && pnpm install && pnpm run build
 ```
 

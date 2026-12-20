@@ -33,7 +33,7 @@ go tool cover -html=coverage.out
 
 ```bash
 # Unit tests
-cd packages/app
+cd packages/apps/web
 pnpm test
 
 # Unit tests with coverage
