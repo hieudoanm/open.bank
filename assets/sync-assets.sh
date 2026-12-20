@@ -4,6 +4,7 @@
 #   assets/branding/svg/logo.svg -> public/logo.svg
 #   assets/branding/svg/og.svg   -> public/og.png (1200x630)
 #   public/logo.svg              -> public/favicon.ico (16/32/48/256)
+#   assets/{dashboard.png,logo-light.svg,transactions.png} -> public/
 #
 # Requires rsvg-convert (librsvg); ImageMagick (magick) for favicon.ico.
 # No-op when the repo has no packages/landing/public directory.
@@ -36,6 +37,13 @@ if [ -f "$BRANDING_SVG/og.svg" ]; then
   rsvg-convert -w 1200 -h 630 -o "$PUBLIC_DIR/og.png" "$BRANDING_SVG/og.svg"
   echo "rendered $BRANDING_SVG/og.svg -> $PUBLIC_DIR/og.png"
 fi
+
+for f in dashboard.png logo-light.svg transactions.png; do
+  if [ -f "$REPO_ROOT/assets/$f" ]; then
+    cp "$REPO_ROOT/assets/$f" "$PUBLIC_DIR/$f"
+    echo "copied $REPO_ROOT/assets/$f -> $PUBLIC_DIR/$f"
+  fi
+done
 
 if command -v magick >/dev/null 2>&1 && [ -f "$PUBLIC_DIR/logo.svg" ]; then
   magick -background none "$PUBLIC_DIR/logo.svg" \

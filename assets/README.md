@@ -10,7 +10,9 @@ assets/
 │   ├── svg/    # canonical SVG sources (logo, favicon, square, og)
 │   └── png/    # rendered PNGs — generated, do not edit by hand
 ├── svg-to-png.sh    # every */svg/*.svg -> sibling */png/*.png (rsvg-convert)
-└── sync-assets.sh   # branding SVGs -> packages/landing/public (+ og.png, favicon.ico)
+├── sync-assets.sh   # branding SVGs + landing images -> packages/landing/public
+└── *.png/*.svg      # landing page images (dashboard.png, logo-light.svg,
+                     # transactions.png) — masters copied to public/ by sync-assets.sh
 ```
 
 ## Brand mark

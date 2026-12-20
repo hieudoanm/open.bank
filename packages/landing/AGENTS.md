@@ -34,7 +34,9 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
   `open-bank-light`/`open-bank-dark` themes.
 - `public/` — `favicon.*`, `logo*.svg`, `og.png`, `dashboard.png`,
   `transactions.png`, `robots.txt`, `sitemap.xml`, `humans.txt`, `llms.txt`,
-  served under `/open.bank/` in production.
+  served under `/open.bank/` in production. The image files are synced from
+  repo-root `assets/` by `assets/sync-assets.sh` — edit the masters there, not
+  in `public/`.
 
 ## Conventions
 
