@@ -12,6 +12,12 @@ built as an event-driven microservices system.
 
 **Live demo:** <https://hieudoanm.github.io/open.bank/>
 
+## Screenshots
+
+|                                                      |     |
+| ---------------------------------------------------- | --- |
+| ![Landing](packages/landing/screenshots/00-home.png) |     |
+
 ## Features
 
 - **Account registration & auth** — JWT issuance with refresh tokens via the
