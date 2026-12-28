@@ -32,10 +32,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+      - name: Set up Go via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          go-version: '1.27.5'
+          install: 'go'
       - name: Verify formatting
         run: |
           cd works/${{ matrix.service }}
