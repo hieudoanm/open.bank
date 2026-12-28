@@ -5,9 +5,27 @@ permissions:
 
 on:
   push:
+    paths:
+      - '.github/workflows/ci-server.yaml'
+      - '.ovm.toml'
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - works/**
+      - go.work
+      - go.work.sum
     branches:
       - master
   pull_request:
+    paths:
+      - '.github/workflows/ci-server.yaml'
+      - '.ovm.toml'
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - works/**
+      - go.work
+      - go.work.sum
     branches:
       - master
   workflow_dispatch:
