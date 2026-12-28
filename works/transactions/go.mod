@@ -1,6 +1,6 @@
 module github.com/hieudoanm/open.bank/works/transactions
 
-go 1.27.2
+go 1.27.5
 
 require (
 	github.com/apache/cassandra-gocql-driver/v2 v2.2.0

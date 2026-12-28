@@ -1,6 +1,6 @@
 module github.com/hieudoanm/open.bank/works/auth
 
-go 1.26.0
+go 1.27.5
 
 require (
 	github.com/apache/cassandra-gocql-driver/v2 v2.2.0
