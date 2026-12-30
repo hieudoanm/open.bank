@@ -13,6 +13,7 @@ pnpm install && pnpm dev
 pnpm typecheck && pnpm lint && pnpm test
 pnpm test:e2e   # Playwright
 pnpm build      # → dist/
+pnpm e2e:screenshots  # capture production screenshots into screenshots/ (run `pnpm build` first)
 ```
 
 ## Validation
