@@ -2,7 +2,8 @@
 
 This folder holds the scripted end-to-end demo of Open Bank and its recording.
 
-- **`record-demo.sh`** — boots the whole stack, drives the UI with Playwright, and records **`demo.mp4`**.
+- **`record-demo.sh`** — boots the whole stack, drives the UI with Playwright,
+  and records **`demo.mp4`**.
 - **`demo.mp4`** — the recorded walkthrough (generated; see below).
 
 The demo proves the money path works end to end across the real services: a
@@ -29,13 +30,15 @@ at `http://localhost:8080` — the same path a real user takes.
    the credit in their history.
 
 The spec lives in
-[`packages/apps/web/e2e/demo.spec.ts`](../packages/apps/web/e2e/demo.spec.ts).
+[`packages/apps/cross/tauri/e2e/demo.spec.ts`](../packages/apps/cross/tauri/e2e/demo.spec.ts).
 
 ## Prerequisites
 
 - Docker with the Compose v2 plugin (`docker compose`).
-- Node and pnpm (the repo pins `pnpm` and Node in `packages/apps/web/package.json`).
-- `ffmpeg` on `PATH` (or Playwright's bundled copy, which the script falls back to).
+- Node and pnpm (the repo pins `pnpm` and Node in
+  `packages/apps/cross/tauri/package.json`).
+- `ffmpeg` on `PATH` (or Playwright's bundled copy, which the script falls back
+  to).
 - A local `.env` with a JWT key pair — the services refuse to start without it:
 
   ```bash
@@ -46,9 +49,9 @@ The spec lives in
   openssl rsa -in private.pem -pubout -out public.pem
   ```
 
-  The demo also relies on the opening balance, which `docker-compose.yaml`
-  sets to `INITIAL_BALANCE_CENTS=100000` (`$1,000.00`) for the account
-  consumer. Override it in `.env` if you like.
+  The demo also relies on the opening balance, which `docker-compose.yaml` sets
+  to `INITIAL_BALANCE_CENTS=100000` (`$1,000.00`) for the account consumer.
+  Override it in `.env` if you like.
 
 ## Record the demo
 
@@ -65,7 +68,7 @@ The script:
    it returns `201`/`409` rather than a boot-time `5xx`);
 3. installs Playwright's Chromium if needed and runs the demo spec, recording
    the browser (the video is written under
-   `packages/apps/web/test-results/`);
+   `packages/apps/cross/tauri/test-results/`);
 4. converts the recording to **`demo/demo.mp4`** with `ffmpeg`;
 5. tears the stack down.
 
@@ -89,16 +92,16 @@ KEEP_STACK=1 DEMO_SLOWMO=600 demo/record-demo.sh
 With a stack already running (e.g. start it yourself and pass `KEEP_STACK=1`):
 
 ```bash
-cd packages/apps/web
+cd packages/apps/cross/tauri
 pnpm e2e:install   # first time only
 pnpm e2e           # or: pnpm exec playwright test
 ```
 
-Playwright records every run, so `packages/apps/web/test-results/` always
-holds the latest `.webm`. Convert it by hand if you want:
+Playwright records every run, so `packages/apps/cross/tauri/test-results/`
+always holds the latest `.webm`. Convert it by hand if you want:
 
 ```bash
-ffmpeg -y -i packages/apps/web/test-results/*/video.webm \
+ffmpeg -y -i packages/apps/cross/tauri/test-results/*/video.webm \
   -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo/demo.mp4
 ```
 
@@ -107,7 +110,7 @@ ffmpeg -y -i packages/apps/web/test-results/*/video.webm \
 - The E2E spec is **not** part of `pnpm test` (Vitest) or the coverage gate; it
   needs the full stack, so it is run explicitly via `pnpm e2e`.
 - The frontend image never downloads Playwright browsers
-  (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` in the `Dockerfile`); the browser runs on
-  the host.
+  (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` in the `Dockerfile`); the browser runs
+  on the host.
 - Registration generates a unique email each run, so repeated demos don't
   collide on the persisted Cassandra volume.

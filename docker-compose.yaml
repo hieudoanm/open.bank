@@ -39,7 +39,7 @@ services:
       test:
         [
           'CMD-SHELL',
-          'kafka-topics --bootstrap-server localhost:9092 --list || exit 1'
+          'kafka-topics --bootstrap-server localhost:9092 --list || exit 1',
         ]
       interval: 10s
       timeout: 5s
@@ -322,7 +322,7 @@ services:
 
   frontend:
     build:
-      context: ./packages/apps/web
+      context: ./packages/apps/cross/tauri
     ports:
       - '${FRONTEND_PORT:-3000}:80'
     depends_on:

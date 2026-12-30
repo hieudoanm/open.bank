@@ -1,8 +1,11 @@
 # Open Bank — Product Specification
 
-Product strategy · Functional requirements · Architecture · Data model · Delivery roadmap
+Product strategy · Functional requirements · Architecture · Data model ·
+Delivery roadmap
 
-> This document is the product-strategy source. The normative implementation set is [`00`–`12`](#normative-documents). Where this document and the numbered documents disagree on implementation detail, the numbered documents govern.
+> This document is the product-strategy source. The normative implementation set
+> is [`00`–`12`](#normative-documents). Where this document and the numbered
+> documents disagree on implementation detail, the numbered documents govern.
 
 ## Normative documents
 
@@ -26,27 +29,40 @@ Product strategy · Functional requirements · Architecture · Data model · Del
 
 ## 1. Product vision
 
-Open Bank is a cloud-based banking platform demonstration for developers and financial software enthusiasts.
+Open Bank is a cloud-based banking platform demonstration for developers and
+financial software enthusiasts.
 
-It enables users to register accounts, authenticate securely, view balances, transfer funds between accounts, and track transaction history — without maintaining their own banking infrastructure.
+It enables users to register accounts, authenticate securely, view balances,
+transfer funds between accounts, and track transaction history — without
+maintaining their own banking infrastructure.
 
-The product demonstrates end-to-end software engineering across a React and TypeScript frontend, Go microservices with Cassandra and Kafka, containerised with Docker, orchestrated with Kubernetes (EKS on AWS, GKE on GCP), and deployed via Terraform on AWS and GCP.
+The product demonstrates end-to-end software engineering across a React and
+TypeScript frontend, Go microservices with Cassandra and Kafka, containerised
+with Docker, orchestrated with Kubernetes (EKS on AWS, GKE on GCP), and deployed
+via Terraform on AWS and GCP.
 
 ### Product principles
 
-**Financial integrity first** — Preserve audit trails and distinguish display formatting from stored precision.
+**Financial integrity first** — Preserve audit trails and distinguish display
+formatting from stored precision.
 
-**Secure by default** — Deny access unless authentication and authorisation checks succeed.
+**Secure by default** — Deny access unless authentication and authorisation
+checks succeed.
 
-**Event-driven processing** — Transfers are processed asynchronously via Kafka with idempotent consumers and exactly-once semantics.
+**Event-driven processing** — Transfers are processed asynchronously via Kafka
+with idempotent consumers and exactly-once semantics.
 
-**Reproducibility by default** — Record the inputs, parameters, and versions needed to understand a transaction.
+**Reproducibility by default** — Record the inputs, parameters, and versions
+needed to understand a transaction.
 
 ### The product promise
 
-> Go from account registration to a successful fund transfer with full audit trails in the cloud.
+> Go from account registration to a successful fund transfer with full audit
+> trails in the cloud.
 
-Open Bank is a software demonstration, not a financial product. It does not provide financial advice, process real money, or claim compliance with banking regulations.
+Open Bank is a software demonstration, not a financial product. It does not
+provide financial advice, process real money, or claim compliance with banking
+regulations.
 
 ## 2. Target users
 
@@ -55,22 +71,26 @@ Open Bank is a software demonstration, not a financial product. It does not prov
 | Account Holder     | Manage account, transfer funds     | Complete banking operations securely       |
 | Developer/Operator | Deploy, maintain, monitor platform | Reproducible infrastructure and operations |
 
-Primary persona: a developer who wants to understand how to build a secure, event-driven banking platform with distributed databases and message queues.
+Primary persona: a developer who wants to understand how to build a secure,
+event-driven banking platform with distributed databases and message queues.
 
 ## 3. Scope and priorities
 
 - **P0** — Core platform: necessary for the first usable release.
 - **P1** — Enhancement: important for a complete experience.
 
-The full platform is the product vision. The first release should deliver one complete banking workflow rather than an incomplete version of every feature.
+The full platform is the product vision. The first release should deliver one
+complete banking workflow rather than an incomplete version of every feature.
 
 ## 4. Functional requirements
 
-See [`01-requirements.md`](01-requirements.md) for the complete FR-001 through FR-052 specification.
+See [`01-requirements.md`](01-requirements.md) for the complete FR-001 through
+FR-052 specification.
 
 ### P0 — Core platform
 
-Registration, login, token refresh, balance inquiry, transfer initiation, idempotency.
+Registration, login, token refresh, balance inquiry, transfer initiation,
+idempotency.
 
 ### P1 — Enhancement
 
@@ -88,7 +108,8 @@ Goal: create an account and view balance.
 4. Log in automatically.
 5. View current balance.
 
-Success metric: percentage of new users who successfully register and view balance.
+Success metric: percentage of new users who successfully register and view
+balance.
 
 ### Journey B — Transfer funds
 
@@ -134,7 +155,15 @@ Success metric: status update accuracy, history query performance.
 
 ### 7.1 System design
 
-The platform is an event-driven microservices system (see [`04-architecture.md`](04-architecture.md)). An API gateway fronts four services — Auth, Account, Transfer, and Transaction — each owning its own Cassandra keyspace and writing its own audit events. The Transfer Service is the saga orchestrator: it accepts transfer initiation, records idempotency keys, and publishes to the `transfers` topic. Kafka consumers process the financial operations (balance updates, transaction recording) asynchronously and idempotently, with failures routed to `transfers.dlq`. The frontend requests data through the gateway and polls for transfer status updates.
+The platform is an event-driven microservices system (see
+[`04-architecture.md`](04-architecture.md)). An API gateway fronts four services
+— Auth, Account, Transfer, and Transaction — each owning its own Cassandra
+keyspace and writing its own audit events. The Transfer Service is the saga
+orchestrator: it accepts transfer initiation, records idempotency keys, and
+publishes to the `transfers` topic. Kafka consumers process the financial
+operations (balance updates, transaction recording) asynchronously and
+idempotently, with failures routed to `transfers.dlq`. The frontend requests
+data through the gateway and polls for transfer status updates.
 
 ![High-level architecture](./04-architecture/svg/01-high-level-architecture.svg)
 
@@ -155,36 +184,77 @@ The platform is an event-driven microservices system (see [`04-architecture.md`]
 
 ## 8. Current implementation status
 
-This snapshot reflects the repository state on 2026-10-17. It is intentionally separate from the product vision above.
+This snapshot reflects the repository state on 2026-10-17. It is intentionally
+separate from the product vision above.
 
 ### Implemented
 
-- **Backend services** (`works/`): `api-gateway`, `auth`, `accounts`, `transfer`, and `transactions` — each an independent Go module with its own Cassandra keyspace, CQL migrations, and `/healthz`/`/readyz` endpoints.
-  - Auth: `POST /api/v1/register`, `/login`, `/refresh`, `/logout` (Argon2id passwords, RS256 JWT).
+- **Backend services** (`works/`): `api-gateway`, `auth`, `accounts`,
+  `transfer`, and `transactions` — each an independent Go module with its own
+  Cassandra keyspace, CQL migrations, and `/healthz`/`/readyz` endpoints.
+  - Auth: `POST /api/v1/register`, `/login`, `/refresh`, `/logout` (Argon2id
+    passwords, RS256 JWT).
   - Accounts: `GET /api/v1/accounts/{accountId}/balance`.
-  - Transfer: `POST /api/v1/transfers` (idempotency key), `GET /api/v1/transfers/{transferId}`.
-  - Transactions: `GET /api/v1/accounts/{accountId}/transactions` (cursor pagination, max page size 100).
-- **Event-driven saga** on the `transfers` topic: the Transfer Service orchestrates debit/credit commands, the Account Service applies them with Cassandra LWTs and claims idempotency keys in `processed_commands`, and a Transaction Service projection consumer builds the read model. Consumers run in distinct groups (`transfer-service-saga`, `account-service-saga`, `transaction-service-projection`).
-- **Frontend** (`packages/apps/web/`): React + TypeScript + TanStack Query with Login, Register, Dashboard (balance), Transfer form, Transfer Status (polling), and Transactions (cursor-paginated) screens. Protected calls send `Authorization: Bearer`.
-- **Local topology**: `docker-compose.yaml` runs gateway + 4 services + 3 consumers + Cassandra + Kafka + ZooKeeper + frontend.
-- **API Gateway rate limiting** (`works/api-gateway/`): per-IP sliding-window limit on the public auth routes, per-user (JWT subject) limit on authenticated routes, and a per-IP login lockout after repeated failures; rejects with `429 RATE_LIMITED` and a `Retry-After` header (limits in [`06-api-specification.md` §8](06-api-specification.md#8-rate-limiting)).
-- **Tests**: Go unit tests with fakes covering API Gateway rate limiting, security (cross-account access returns `404`, injection payloads rejected before reaching Cassandra), and idempotency (duplicate transfer keys and duplicate Kafka events), plus Vitest frontend tests for the authentication, transfer, transfer-status, and transactions screens, UI primitives, hooks, routing, and the API client, with an enforced **80% coverage** threshold (`pnpm test` runs `vitest --coverage`).
-- **CI** (`.github/workflows/ci.yml`): per-service Go formatting (`gofmt`), `go vet`, build and tests; frontend typecheck, tests, and build; and Trivy security scanning (filesystem dependencies plus each container image) with SARIF upload to GitHub code scanning, failing on fixable Critical/High findings.
+  - Transfer: `POST /api/v1/transfers` (idempotency key),
+    `GET /api/v1/transfers/{transferId}`.
+  - Transactions: `GET /api/v1/accounts/{accountId}/transactions` (cursor
+    pagination, max page size 100).
+- **Event-driven saga** on the `transfers` topic: the Transfer Service
+  orchestrates debit/credit commands, the Account Service applies them with
+  Cassandra LWTs and claims idempotency keys in `processed_commands`, and a
+  Transaction Service projection consumer builds the read model. Consumers run
+  in distinct groups (`transfer-service-saga`, `account-service-saga`,
+  `transaction-service-projection`).
+- **Frontend** (`packages/apps/cross/tauri/`): React + TypeScript + TanStack
+  Query with Login, Register, Dashboard (balance), Transfer form, Transfer
+  Status (polling), and Transactions (cursor-paginated) screens. Protected calls
+  send `Authorization: Bearer`.
+- **Local topology**: `docker-compose.yaml` runs gateway + 4 services + 3
+  consumers + Cassandra + Kafka + ZooKeeper + frontend.
+- **API Gateway rate limiting** (`works/api-gateway/`): per-IP sliding-window
+  limit on the public auth routes, per-user (JWT subject) limit on authenticated
+  routes, and a per-IP login lockout after repeated failures; rejects with
+  `429 RATE_LIMITED` and a `Retry-After` header (limits in
+  [`06-api-specification.md` §8](06-api-specification.md#8-rate-limiting)).
+- **Tests**: Go unit tests with fakes covering API Gateway rate limiting,
+  security (cross-account access returns `404`, injection payloads rejected
+  before reaching Cassandra), and idempotency (duplicate transfer keys and
+  duplicate Kafka events), plus Vitest frontend tests for the authentication,
+  transfer, transfer-status, and transactions screens, UI primitives, hooks,
+  routing, and the API client, with an enforced **80% coverage** threshold
+  (`pnpm test` runs `vitest --coverage`).
+- **CI** (`.github/workflows/ci.yml`): per-service Go formatting (`gofmt`),
+  `go vet`, build and tests; frontend typecheck, tests, and build; and Trivy
+  security scanning (filesystem dependencies plus each container image) with
+  SARIF upload to GitHub code scanning, failing on fixable Critical/High
+  findings.
 
 ### Not yet implemented
 
-- **Integration/E2E tests** against real Cassandra and Kafka (unit tests use fakes; CI has no Cassandra/Kafka services).
-- **Performance tests** and CI performance gates (latency and consumer throughput targets).
-- **Observability** beyond structured logs and health endpoints (metrics, tracing, dashboards, alerting).
+- **Integration/E2E tests** against real Cassandra and Kafka (unit tests use
+  fakes; CI has no Cassandra/Kafka services).
+- **Performance tests** and CI performance gates (latency and consumer
+  throughput targets).
+- **Observability** beyond structured logs and health endpoints (metrics,
+  tracing, dashboards, alerting).
 - **Cloud infrastructure**: Terraform (AWS/GCP) and Kubernetes manifests.
 
 ### Phase plan
 
-Phases 0–7 are complete (Phase 7 transaction history landed with backend and frontend); Phase 8 is in progress (API Gateway rate limiting, the security and idempotency test suites, and CI security scanning landed; performance tests remain); Phases 9–11 remain. The phase numbering below is canonical — see [`10-implementation-plan.md`](10-implementation-plan.md) for detailed phases.
+Phases 0–7 are complete (Phase 7 transaction history landed with backend and
+frontend); Phase 8 is in progress (API Gateway rate limiting, the security and
+idempotency test suites, and CI security scanning landed; performance tests
+remain); Phases 9–11 remain. The phase numbering below is canonical — see
+[`10-implementation-plan.md`](10-implementation-plan.md) for detailed phases.
 
-Phase 0 Foundation → Phase 1 Data model → Phase 2 Authentication → Phase 3 Balance inquiry → Phase 4 Transfer initiation → Phase 5 Kafka consumer → Phase 6 Transfer status → Phase 7 Transaction history → Phase 8 Security and idempotency tests → Phase 9 Health and observability → Phase 10 Documentation and demo → Phase 11 Cloud infrastructure (optional).
+Phase 0 Foundation → Phase 1 Data model → Phase 2 Authentication → Phase 3
+Balance inquiry → Phase 4 Transfer initiation → Phase 5 Kafka consumer → Phase 6
+Transfer status → Phase 7 Transaction history → Phase 8 Security and idempotency
+tests → Phase 9 Health and observability → Phase 10 Documentation and demo →
+Phase 11 Cloud infrastructure (optional).
 
-See [`10-implementation-plan.md`](10-implementation-plan.md) for detailed phases.
+See [`10-implementation-plan.md`](10-implementation-plan.md) for detailed
+phases.
 
 ## 9. Non-functional requirements
 
@@ -192,15 +262,20 @@ See [`01-requirements.md`](01-requirements.md) for complete NFR specification.
 
 ### Key targets
 
-- Performance: registration < 500ms, login < 300ms, balance < 100ms, transfer < 200ms (p95)
-- Availability: 99.9%, production RF=3 Cassandra and Kafka RF=3 min.insync.replicas=2 (local/CI run single-node RF=1)
-- Consistency: balances never negative, per-account atomic updates with saga compensation, idempotency guarantee
-- Security: JWT RS256, Argon2id passwords, hashed refresh tokens, TLS 1.2+, rate limiting
+- Performance: registration < 500ms, login < 300ms, balance < 100ms, transfer <
+  200ms (p95)
+- Availability: 99.9%, production RF=3 Cassandra and Kafka RF=3
+  min.insync.replicas=2 (local/CI run single-node RF=1)
+- Consistency: balances never negative, per-account atomic updates with saga
+  compensation, idempotency guarantee
+- Security: JWT RS256, Argon2id passwords, hashed refresh tokens, TLS 1.2+, rate
+  limiting
 - Observability: structured JSON logs, Prometheus metrics, correlation IDs
 
 ## 10. Design and UX
 
-See [`07-ui-ux-design.md`](07-ui-ux-design.md) for complete design specifications.
+See [`07-ui-ux-design.md`](07-ui-ux-design.md) for complete design
+specifications.
 
 ### Design principles
 
@@ -212,22 +287,29 @@ See [`07-ui-ux-design.md`](07-ui-ux-design.md) for complete design specification
 
 ## 11. Testing strategy
 
-See [`09-testing-strategy.md`](09-testing-strategy.md) for complete testing strategy.
+See [`09-testing-strategy.md`](09-testing-strategy.md) for complete testing
+strategy.
 
 ### Test layers
 
-Unit (80% backend / 80% frontend coverage), Integration (real Cassandra/Kafka), Contract, E2E (Playwright), Security (authz/idempotency/input), Performance, Reliability
+Unit (80% backend / 80% frontend coverage), Integration (real Cassandra/Kafka),
+Contract, E2E (Playwright), Security (authz/idempotency/input), Performance,
+Reliability
 
 ## 12. Deployment
 
-See [`11-deployment.md`](11-deployment.md) for the complete deployment strategy (CI, Docker Compose, and cloud deployment) and [`12-operations.md`](12-operations.md) for ongoing operations.
+See [`11-deployment.md`](11-deployment.md) for the complete deployment strategy
+(CI, Docker Compose, and cloud deployment) and
+[`12-operations.md`](12-operations.md) for ongoing operations.
 
 ### Options
 
-- Local: Docker Compose with gateway, four services, frontend, Cassandra, Kafka, and ZooKeeper
+- Local: Docker Compose with gateway, four services, frontend, Cassandra, Kafka,
+  and ZooKeeper
 - Orchestration: Kubernetes (EKS on AWS, GKE on GCP)
 - CI/CD: GitHub Actions with quality gates and security scans (Trivy)
-- Operations: backup, monitoring, security, rollback, and recovery (see [`12-operations.md`](12-operations.md))
+- Operations: backup, monitoring, security, rollback, and recovery (see
+  [`12-operations.md`](12-operations.md))
 
 ## 13. Contributing
 
@@ -235,7 +317,8 @@ See `AGENTS.md` for contributor guidelines.
 
 ### Diagrams
 
-Architecture, data-model, and deployment diagrams are maintained as standalone SVG assets — vector-based, searchable, and editable in any SVG tool:
+Architecture, data-model, and deployment diagrams are maintained as standalone
+SVG assets — vector-based, searchable, and editable in any SVG tool:
 
 | Directory                     | Diagrams                                                                                       |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -258,4 +341,5 @@ Edit the SVG files directly; there is no diagram-generation pipeline to run.
 
 ## 14. License
 
-This is a portfolio project for demonstration purposes. Not for production use or financial transactions.
+This is a portfolio project for demonstration purposes. Not for production use
+or financial transactions.

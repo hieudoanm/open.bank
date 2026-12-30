@@ -2,11 +2,14 @@
 
 ## Purpose
 
-Defines the directory structure for backend and frontend tests so that tests are colocated with code, integration tests are separated from unit tests, and E2E tests are independently runnable.
+Defines the directory structure for backend and frontend tests so that tests are
+colocated with code, integration tests are separated from unit tests, and E2E
+tests are independently runnable.
 
 ## 1. Backend Test Structure
 
-Each service is an independent Go module under `works/<service>/`, so this structure repeats per service:
+Each service is an independent Go module under `works/<service>/`, so this
+structure repeats per service:
 
 ```text
 works/<service>/
@@ -69,16 +72,19 @@ works/<service>/
 
 ### Test Placement Rules
 
-- **Unit tests live alongside code** under `internal/` — same package, `*_test.go` suffix.
-- **Integration tests live under `tests/integration/`** — require real Cassandra and Kafka.
+- **Unit tests live alongside code** under `internal/` — same package,
+  `*_test.go` suffix.
+- **Integration tests live under `tests/integration/`** — require real Cassandra
+  and Kafka.
 - **E2E tests live under `tests/e2e/`** — full workflow through the API.
 - **Test fixtures live under `testdata/`** — synthetic data, never real PII.
-- **Test helpers are not in production code** — test-only utilities live in `tests/` or `testdata/`.
+- **Test helpers are not in production code** — test-only utilities live in
+  `tests/` or `testdata/`.
 
 ## 2. Frontend Test Structure
 
 ```text
-packages/apps/web/
+packages/apps/cross/tauri/
 ├── src/
 │   ├── components/
 │   │   ├── auth/
@@ -116,7 +122,8 @@ packages/apps/web/
 
 ### Test Placement Rules
 
-- **Unit tests live alongside components** under `src/` — `*.test.tsx` next to the component.
+- **Unit tests live alongside components** under `src/` — `*.test.tsx` next to
+  the component.
 - **E2E tests live under `tests/e2e/`** — Playwright specs.
 - **Test setup lives under `src/test/`** — Vitest setup, MSW server, mocks.
 - **No tests in production builds** — test files are excluded from `vite build`.
@@ -159,8 +166,12 @@ Tags:
 
 ## Cross-references
 
-- Testing strategy: [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
-- Backend testing patterns: [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
-- Frontend testing patterns: [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
+- Testing strategy:
+  [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
+- Backend testing patterns:
+  [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
+- Frontend testing patterns:
+  [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
 - CI pipeline: [`04-quality-gates.md`](./04-quality-gates.md)
-- Planned test: `test_organization` (verifies test files are in correct locations)
+- Planned test: `test_organization` (verifies test files are in correct
+  locations)

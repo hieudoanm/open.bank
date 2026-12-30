@@ -9,6 +9,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    port: 1420,
+    strictPort: true,
     proxy: {
       '/api': 'http://localhost:8080',
     },

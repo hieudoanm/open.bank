@@ -1,13 +1,13 @@
 # AGENTS.md — open.bank
 
 Open Bank — a full-stack banking application demonstrating core financial
-operations (registration, auth, balance inquiry, transfers) as event-driven
-Go microservices behind an API gateway, with a React/TypeScript frontend.
-Portfolio demo: synthetic data, no real money.
+operations (registration, auth, balance inquiry, transfers) as event-driven Go
+microservices behind an API gateway, with a React/TypeScript frontend. Portfolio
+demo: synthetic data, no real money.
 
-`docs/` is normative — read it before implementing; when code and docs
-disagree, resolve explicitly rather than silently choosing. Agent-facing
-rules split into `docs/agent-rules/`.
+`docs/` is normative — read it before implementing; when code and docs disagree,
+resolve explicitly rather than silently choosing. Agent-facing rules split into
+`docs/agent-rules/`.
 
 | Document                         | Governs                                                      |
 | -------------------------------- | ------------------------------------------------------------ |
@@ -45,16 +45,16 @@ open.bank/
 ```
 
 Each service is an independent Go module with its own entry point, migrations,
-and Cassandra keyspace. No service reads or writes another service's
-keyspace; cross-service interaction goes through the API gateway, explicit
-service APIs, and Kafka. Do not create empty placeholder modules.
+and Cassandra keyspace. No service reads or writes another service's keyspace;
+cross-service interaction goes through the API gateway, explicit service APIs,
+and Kafka. Do not create empty placeholder modules.
 
 ## Commands
 
 ```bash
 make                    # root Makefile convenience targets
 cd works && go build ./... && go test ./...
-cd packages/apps/web && pnpm install && pnpm dev
+cd packages/apps/cross/tauri && pnpm install && pnpm dev
 cd packages/landing && pnpm install && pnpm run build
 ```
 

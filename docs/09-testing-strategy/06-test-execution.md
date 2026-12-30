@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Defines how to run tests locally and in CI, including commands, dependencies, and execution order.
+Defines how to run tests locally and in CI, including commands, dependencies,
+and execution order.
 
 ## 1. Local Development
 
@@ -33,7 +34,7 @@ go tool cover -html=coverage.out
 
 ```bash
 # Unit tests
-cd packages/apps/web
+cd packages/apps/cross/tauri
 pnpm test
 
 # Unit tests with coverage
@@ -95,7 +96,10 @@ jobs:
         with: { file: coverage.out }
 ```
 
-Service definitions are identical in [`github-actions.md`](../08-tech-stack/infrastructure/github-actions.md#3-integration-with-real-services) — Kafka runs in ZooKeeper mode (a `zookeeper` service is required) at RF=1 for the single CI broker.
+Service definitions are identical in
+[`github-actions.md`](../08-tech-stack/infrastructure/github-actions.md#3-integration-with-real-services)
+— Kafka runs in ZooKeeper mode (a `zookeeper` service is required) at RF=1 for
+the single CI broker.
 
 ### 2.2 Frontend CI Pipeline
 
@@ -177,8 +181,12 @@ pnpm test:e2e --grep '@critical'
 
 ## Cross-references
 
-- Testing strategy: [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
-- Backend testing: [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
-- Frontend testing: [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
-- CI pipeline: [`docs/08-tech-stack/infrastructure/github-actions.md`](../08-tech-stack/infrastructure/github-actions.md)
+- Testing strategy:
+  [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
+- Backend testing:
+  [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
+- Frontend testing:
+  [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
+- CI pipeline:
+  [`docs/08-tech-stack/infrastructure/github-actions.md`](../08-tech-stack/infrastructure/github-actions.md)
 - Planned test: `test_execution` (verifies all test commands run successfully)
