@@ -1,6 +1,7 @@
 # open.bank
 
-[![CI](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml?branch=master) [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![CI](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml?branch=master)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 Topics: `banking`, `microservices`, `go`, `event-driven`, `nextjs`
 
@@ -28,46 +29,15 @@ built as an event-driven microservices system.
   Transfer service over Kafka (`transfers`, `transfers.dlq` topics).
 - **Transaction read model** — Kafka projections power query-side transaction
   history.
-- **API gateway** — routing, JWT enforcement, rate limiting and CORS in front
-  of all services.
+- **API gateway** — routing, JWT enforcement, rate limiting and CORS in front of
+  all services.
 - **Production-shaped infra** — Docker Compose for local dev; cloud deployment
   (Terraform + Kubernetes) is planned — see `docs/11-deployment.md`.
 
-## Architecture
-
-![High-level architecture](docs/04-architecture/svg/01-high-level-architecture.svg)
-
-The frontend talks only to the API Gateway; the Transfer Service orchestrates
-the debit/credit saga over Kafka (`transfers`, `transfers.dlq`), and each
-service owns its own Cassandra keyspace.
-
-- **Backend**: Go 1.22+ microservices (Gin, Cassandra via gocql, Kafka).
-- **Frontend**: React 19 + TypeScript, TanStack Query, Tailwind/daisyUI.
-- **Infra**: Docker Compose for local development; Terraform + Kubernetes
-  cloud deployment is planned (see `docs/11-deployment.md`).
-
-## Repository layout
-
-```text
-works/                 # Go microservices, one module each
-  api-gateway/         # Routing, JWT auth enforcement, rate limiting, CORS
-  auth/                # Registration, login, JWT issuance, refresh tokens
-  accounts/            # Account balances (LWT/paxos updates)
-  transfer/            # Transfer saga orchestrator
-  transactions/        # Transaction read model (Kafka projection)
-packages/
-  app/                 # React + TypeScript SPA
-  landing/             # Static landing page (deployed to GitHub Pages)
-docker-compose.yaml    # Local topology: gateway + services + frontend + cassandra + kafka
-docs/                  # Normative project documentation (start at docs/README.md)
-scripts/               # Coverage enforcement and install helpers
-.github/workflows/     # CI
-```
-
 ## Get Started
 
-One-command setup — creates `.env` with a generated development RSA key pair
-and starts the full stack:
+One-command setup — creates `.env` with a generated development RSA key pair and
+starts the full stack:
 
 ```sh
 ./scripts/install.sh
@@ -81,7 +51,8 @@ docker compose up --build
 ```
 
 The frontend is served at <http://localhost:3000>; the API gateway listens on
-<http://localhost:8080> (`/healthz`, `/readyz` at the root, API under `/api/v1`).
+<http://localhost:8080> (`/healthz`, `/readyz` at the root, API under
+`/api/v1`).
 
 ## Usage
 
@@ -105,9 +76,7 @@ compensation, no double-spend) are non-negotiable.
 
 ## Contributing
 
-Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and `AGENTS.md` first —
-backend structure, database rules, API rules and testing conventions are
-documented there.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
