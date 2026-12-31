@@ -76,18 +76,155 @@ try {
     deviceScaleFactor: 2,
   })
   const page = await context.newPage()
+
+  // Deterministic demo fixtures — the screenshot harness never needs the live
+  // stack. API responses are intercepted and answered with a coherent dataset:
+  // one account, a settled incoming transfer, and a pending outgoing one.
+  const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111'
+  const COUNTERPARTY_ID = '22222222-2222-4222-8222-222222222222'
+  const TRANSFER_ID = '33333333-3333-4333-8333-333333333333'
+  const now = Date.now()
+  const iso = (msAgo) => new Date(now - msAgo).toISOString()
+
+  const session = {
+    user: {
+      userId: '00000000-0000-4000-8000-000000000001',
+      accountId: ACCOUNT_ID,
+      email: 'ada@example.com',
+    },
+    accessToken: 'demo-access-token',
+    refreshToken: 'demo-refresh-token',
+  }
+
+  const balance = {
+    accountId: ACCOUNT_ID,
+    balanceCents: 124055,
+    currencyCode: 'USD',
+    updatedAt: iso(60_000),
+  }
+
+  const transactions = {
+    transactions: [
+      {
+        transactionId: 'tx-0005',
+        transferId: TRANSFER_ID,
+        type: 'debit',
+        amountCents: 2500,
+        counterpartyAccountId: COUNTERPARTY_ID,
+        status: 'pending',
+        createdAt: iso(5 * 60_000),
+      },
+      {
+        transactionId: 'tx-0004',
+        transferId: '44444444-4444-4444-8444-444444444444',
+        type: 'credit',
+        amountCents: 120000,
+        counterpartyAccountId: COUNTERPARTY_ID,
+        status: 'completed',
+        createdAt: iso(26 * 3_600_000),
+      },
+      {
+        transactionId: 'tx-0003',
+        transferId: '55555555-5555-4555-8555-555555555555',
+        type: 'debit',
+        amountCents: 4599,
+        counterpartyAccountId: COUNTERPARTY_ID,
+        status: 'completed',
+        createdAt: iso(50 * 3_600_000),
+      },
+      {
+        transactionId: 'tx-0002',
+        transferId: '66666666-6666-4666-8666-666666666666',
+        type: 'credit',
+        amountCents: 8000,
+        counterpartyAccountId: COUNTERPARTY_ID,
+        status: 'completed',
+        createdAt: iso(96 * 3_600_000),
+      },
+      {
+        transactionId: 'tx-0001',
+        transferId: null,
+        type: 'credit',
+        amountCents: 100000,
+        counterpartyAccountId: COUNTERPARTY_ID,
+        status: 'completed',
+        createdAt: iso(120 * 3_600_000),
+      },
+    ],
+    nextCursor: null,
+    hasMore: false,
+  }
+
+  const transfer = {
+    transferId: TRANSFER_ID,
+    status: 'completed',
+    createdAt: iso(5 * 60_000),
+    amountCents: 2500,
+    sourceAccountId: ACCOUNT_ID,
+    destinationAccountId: COUNTERPARTY_ID,
+    updatedAt: iso(4 * 60_000),
+    failureReason: null,
+  }
+
+  const json = (body, status = 200) => ({
+    status,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  })
+
+  const installApiFixtures = async (target) => {
+    await target.route('**/api/v1/accounts/*/balance', (route) => route.fulfill(json(balance)))
+    await target.route('**/api/v1/accounts/*/transactions**', (route) =>
+      route.fulfill(json(transactions)),
+    )
+    await target.route('**/api/v1/transfers/*', (route) => route.fulfill(json(transfer)))
+    await target.route('**/api/v1/transfers', (route) => route.fulfill(json(transfer, 202)))
+    await target.route('**/api/v1/refresh', (route) =>
+      route.fulfill(
+        json({
+          userId: session.user.userId,
+          accountId: ACCOUNT_ID,
+          accessToken: 'demo-access-token',
+          refreshToken: 'demo-refresh-token',
+          tokenType: 'Bearer',
+          expiresIn: 900,
+        }),
+      ),
+    )
+  }
+
+  const seedSession = async (target) => {
+    await target.addInitScript((stored) => {
+      sessionStorage.setItem('open.bank.session', JSON.stringify(stored))
+    }, session)
+  }
+
+  let authedReady = false
+
   const shots = [
-    ['login', '/login', 1000],
-    ['register', '/register', 1000],
+    ['login', '/login', 1000, false],
+    ['register', '/register', 1000, false],
+    ['dashboard', '/', 1500, true],
+    ['transfer', '/transfer', 1500, true],
+    ['transfer-status', `/transfer/${TRANSFER_ID}`, 1500, true],
+    ['transactions', '/transactions', 1500, true],
   ]
 
-  for (const [index, [name, path, waitMs]] of shots.entries()) {
+  for (const [index, [name, path, waitMs, authed]] of shots.entries()) {
     const file = `${String(index).padStart(2, '0')}-${name}.png`
+    if (authed && !authedReady) {
+      await installApiFixtures(page)
+      await seedSession(page)
+      authedReady = true
+    }
     const response = await page.goto(`${base}${path}`, {
       waitUntil: 'networkidle',
     })
     if (response && !response.ok()) {
       throw new Error(`${path} → HTTP ${response.status()}`)
+    }
+    if (authed && page.url().includes('/login')) {
+      throw new Error(`${path} redirected to login — session seeding failed`)
     }
     await page.waitForTimeout(waitMs ?? 1000)
     await page.screenshot({ path: join(SHOTS_DIR, file) })

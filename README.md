@@ -15,10 +15,12 @@ built as an event-driven microservices system.
 
 ## Screenshots
 
-|                                                                    |                                                                |
-| ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| ![Landing](packages/landing/screenshots/00-home.png)               | ![Sign in](packages/apps/cross/tauri/screenshots/00-login.png) |
-| ![Register](packages/apps/cross/tauri/screenshots/01-register.png) |                                                                |
+|                                                                            |                                                                                  |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![Landing](packages/landing/screenshots/00-home.png)                       | ![Sign in](packages/apps/cross/tauri/screenshots/00-login.png)                   |
+| ![Register](packages/apps/cross/tauri/screenshots/01-register.png)         | ![Dashboard](packages/apps/cross/tauri/screenshots/02-dashboard.png)             |
+| ![Transfer](packages/apps/cross/tauri/screenshots/03-transfer.png)         | ![Transfer status](packages/apps/cross/tauri/screenshots/04-transfer-status.png) |
+| ![Transactions](packages/apps/cross/tauri/screenshots/05-transactions.png) |                                                                                  |
 
 ## Features
 
