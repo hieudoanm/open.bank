@@ -82,7 +82,7 @@ Compose service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`,
 
 - **api-gateway**: Go API gateway (routing, auth enforcement, rate limiting)
   - Port: 8080 (HTTP API under `/api/v1`, health endpoints at root)
-  - Build context: `./works/api-gateway`
+  - Build context: `./packages/server/api-gateway`
   - Dependencies: auth-service, account-service, transfer-service,
     transaction-service
   - Environment: `AUTH_SERVICE_URL`, `ACCOUNT_SERVICE_URL`,
@@ -93,7 +93,7 @@ Compose service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`,
 
 - **auth-service**: Go Auth Service (owns `auth_keyspace`)
   - Port: 8081
-  - Build context: `./works/auth`
+  - Build context: `./packages/server/auth`
   - Dependencies: cassandra, kafka
   - Environment: `CASSANDRA_HOST`, `CASSANDRA_KEYSPACE=auth_keyspace`,
     `KAFKA_BROKERS`, `JWT_PRIVATE_KEY_PEM`, `JWT_PUBLIC_KEY_PEM`, `JWT_KEY_ID`,
@@ -103,7 +103,7 @@ Compose service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`,
   container runs the HTTP API only. The saga consumer runs as a separate
   `account-consumer` container from the same image (entry point `/consumer`)
   - Port: 8082
-  - Build context: `./works/accounts`
+  - Build context: `./packages/server/accounts`
   - Dependencies: cassandra, kafka
   - Environment: `CASSANDRA_HOST`, `CASSANDRA_KEYSPACE=account_keyspace`,
     `KAFKA_BROKERS`, `KAFKA_TOPIC_TRANSFERS`, `KAFKA_TOPIC_TRANSFERS_DLQ`,
@@ -115,7 +115,7 @@ Compose service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`,
   consumer runs as a separate `transfer-consumer` container from the same image
   (entry point `/consumer`)
   - Port: 8083
-  - Build context: `./works/transfer`
+  - Build context: `./packages/server/transfer`
   - Dependencies: cassandra, kafka
   - Environment: `CASSANDRA_HOST`, `CASSANDRA_KEYSPACE=transfer_keyspace`,
     `KAFKA_BROKERS`, `KAFKA_TOPIC_TRANSFERS`, `KAFKA_TOPIC_TRANSFERS_DLQ`,
@@ -127,7 +127,7 @@ Compose service names are `zookeeper`, `kafka`, `kafka-init`, `cassandra`,
   projection consumer runs as a separate `transaction-consumer` container from
   the same image (entry point `/consumer`)
   - Port: 8084
-  - Build context: `./works/transactions`
+  - Build context: `./packages/server/transactions`
   - Dependencies: cassandra, kafka
   - Environment: `CASSANDRA_HOST`, `CASSANDRA_KEYSPACE=transaction_keyspace`,
     `KAFKA_BROKERS`, `KAFKA_TOPIC_TRANSFERS`, `KAFKA_TOPIC_TRANSFERS_DLQ`,
@@ -260,11 +260,11 @@ Run services on the host for faster iteration. Point Cassandra at `localhost`
 and Kafka at the external listener (`localhost:29092`):
 
 ```bash
-cd works/api-gateway && go run cmd/api/main.go
-cd works/auth && go run cmd/api/main.go
-cd works/accounts && go run cmd/api/main.go
-cd works/transfer && go run cmd/api/main.go
-cd works/transactions && go run cmd/api/main.go
+cd packages/server/api-gateway && go run cmd/api/main.go
+cd packages/server/auth && go run cmd/api/main.go
+cd packages/server/accounts && go run cmd/api/main.go
+cd packages/server/transfer && go run cmd/api/main.go
+cd packages/server/transactions && go run cmd/api/main.go
 ```
 
 ### Frontend Development (Hot Module Replacement)
@@ -286,9 +286,9 @@ To run a consumer against the host toolchain instead, use the external listener
 at `localhost:29092`:
 
 ```bash
-cd works/transfer && go run cmd/consumer/main.go
-cd works/accounts && go run cmd/consumer/main.go
-cd works/transactions && go run cmd/consumer/main.go
+cd packages/server/transfer && go run cmd/consumer/main.go
+cd packages/server/accounts && go run cmd/consumer/main.go
+cd packages/server/transactions && go run cmd/consumer/main.go
 ```
 
 To run one as a detached one-off container from the built image:

@@ -189,7 +189,7 @@ separate from the product vision above.
 
 ### Implemented
 
-- **Backend services** (`works/`): `api-gateway`, `auth`, `accounts`,
+- **Backend services** (`packages/server/`): `api-gateway`, `auth`, `accounts`,
   `transfer`, and `transactions` — each an independent Go module with its own
   Cassandra keyspace, CQL migrations, and `/healthz`/`/readyz` endpoints.
   - Auth: `POST /api/v1/register`, `/login`, `/refresh`, `/logout` (Argon2id
@@ -211,10 +211,10 @@ separate from the product vision above.
   send `Authorization: Bearer`.
 - **Local topology**: `docker-compose.yaml` runs gateway + 4 services + 3
   consumers + Cassandra + Kafka + ZooKeeper + frontend.
-- **API Gateway rate limiting** (`works/api-gateway/`): per-IP sliding-window
-  limit on the public auth routes, per-user (JWT subject) limit on authenticated
-  routes, and a per-IP login lockout after repeated failures; rejects with
-  `429 RATE_LIMITED` and a `Retry-After` header (limits in
+- **API Gateway rate limiting** (`packages/server/api-gateway/`): per-IP
+  sliding-window limit on the public auth routes, per-user (JWT subject) limit
+  on authenticated routes, and a per-IP login lockout after repeated failures;
+  rejects with `429 RATE_LIMITED` and a `Retry-After` header (limits in
   [`06-api-specification.md` §8](06-api-specification.md#8-rate-limiting)).
 - **Tests**: Go unit tests with fakes covering API Gateway rate limiting,
   security (cross-account access returns `404`, injection payloads rejected

@@ -8,7 +8,7 @@ help:
 	@echo "  compose-ps      Show running stack containers"
 
 build:
-	@for d in works/*; do (cd $$d && go build ./...); done
+	@for d in packages/server/*; do (cd $$d && go build ./...); done
 	@cd packages/apps/cross/tauri && pnpm build
 
 test:
@@ -16,13 +16,13 @@ test:
 	@cd packages/apps/cross/tauri && pnpm test
 
 lint:
-	@for d in works/*; do \
+	@for d in packages/server/*; do \
 		(cd $$d && test -z "$$(gofmt -l .)" && go vet ./...) || exit 1; \
 	done
 	@cd packages/apps/cross/tauri && pnpm lint && pnpm format:check
 
 typecheck:
-	@for d in works/*; do (cd $$d && go vet ./...); done
+	@for d in packages/server/*; do (cd $$d && go vet ./...); done
 	@cd packages/apps/cross/tauri && pnpm typecheck
 
 compose-up:

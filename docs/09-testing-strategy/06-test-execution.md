@@ -11,8 +11,8 @@ and execution order.
 
 ```bash
 # Unit tests only (fast, no external dependencies)
-# Each service is its own module under works/<service>/ — run per service.
-cd works/<service>
+# Each service is its own module under packages/server/<service>/ — run per service.
+cd packages/server/<service>
 go test -short ./...
 
 # All backend tests including integration

@@ -8,11 +8,11 @@ tests are independently runnable.
 
 ## 1. Backend Test Structure
 
-Each service is an independent Go module under `works/<service>/`, so this
-structure repeats per service:
+Each service is an independent Go module under `packages/server/<service>/`, so
+this structure repeats per service:
 
 ```text
-works/<service>/
+packages/server/<service>/
 ├── cmd/
 │   ├── api/
 │   │   └── main_test.go          # API entry point tests

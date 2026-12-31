@@ -29,14 +29,15 @@ resolve explicitly rather than silently choosing. Agent-facing rules split into
 
 ```text
 open.bank/
-├── works/                  # Go microservices, one module each (go.work workspace)
-│   ├── api-gateway/        # Go API gateway (routing, auth, rate limiting)
-│   ├── auth/               # Go Auth Service
-│   ├── accounts/           # Go Account Service
-│   ├── transfer/           # Go Transfer Service — saga orchestrator
-│   └── transactions/       # Go Transaction Service — read model
 ├── packages/
-│   ├── app/                # React + TypeScript frontend (Vite + Vitest + Playwright)
+│   ├── server/             # Go microservices, one module each (go.work workspace)
+│   │   ├── api-gateway/    # API gateway (routing, auth, rate limiting)
+│   │   ├── auth/           # Auth Service
+│   │   ├── accounts/       # Account Service
+│   │   ├── transfer/       # Transfer Service — saga orchestrator
+│   │   └── transactions/   # Transaction Service — read model
+│   ├── apps/cross/tauri/   # React + TypeScript frontend in a Tauri shell (Vite + Vitest + Playwright)
+│   ├── k8s/                # Kustomize base + staging/production overlays
 │   └── landing/            # Static landing page (GitHub Pages)
 ├── docker-compose.yaml     # Local topology: gateway + 4 services + frontend + cassandra + kafka + zookeeper
 ├── Makefile                # Convenience commands
@@ -53,7 +54,7 @@ and Kafka. Do not create empty placeholder modules.
 
 ```bash
 make                    # root Makefile convenience targets
-cd works && go build ./... && go test ./...
+cd packages/server && go build ./... && go test ./...
 cd packages/apps/cross/tauri && pnpm install && pnpm dev
 cd packages/landing && pnpm install && pnpm run build
 ```

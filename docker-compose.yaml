@@ -80,7 +80,7 @@ services:
   # them to complete so they never start against a missing keyspace.
   auth-migrate:
     build:
-      context: ./works/auth
+      context: ./packages/server/auth
     entrypoint: ['/migrate']
     environment:
       CASSANDRA_HOST: cassandra
@@ -91,7 +91,7 @@ services:
 
   account-migrate:
     build:
-      context: ./works/accounts
+      context: ./packages/server/accounts
     entrypoint: ['/migrate']
     environment:
       CASSANDRA_HOST: cassandra
@@ -102,7 +102,7 @@ services:
 
   transfer-migrate:
     build:
-      context: ./works/transfer
+      context: ./packages/server/transfer
     entrypoint: ['/migrate']
     environment:
       CASSANDRA_HOST: cassandra
@@ -113,7 +113,7 @@ services:
 
   transaction-migrate:
     build:
-      context: ./works/transactions
+      context: ./packages/server/transactions
     entrypoint: ['/migrate']
     environment:
       CASSANDRA_HOST: cassandra
@@ -124,7 +124,7 @@ services:
 
   api-gateway:
     build:
-      context: ./works/api-gateway
+      context: ./packages/server/api-gateway
     ports:
       - '8080:8080'
     environment:
@@ -151,7 +151,7 @@ services:
 
   auth-service:
     build:
-      context: ./works/auth
+      context: ./packages/server/auth
     ports:
       - '8081:8081'
     environment:
@@ -176,7 +176,7 @@ services:
 
   account-service:
     build:
-      context: ./works/accounts
+      context: ./packages/server/accounts
     ports:
       - '8082:8082'
     environment:
@@ -202,7 +202,7 @@ services:
 
   transfer-service:
     build:
-      context: ./works/transfer
+      context: ./packages/server/transfer
     ports:
       - '8083:8083'
     environment:
@@ -228,7 +228,7 @@ services:
 
   transaction-service:
     build:
-      context: ./works/transactions
+      context: ./packages/server/transactions
     ports:
       - '8084:8084'
     environment:
@@ -254,7 +254,7 @@ services:
 
   account-consumer:
     build:
-      context: ./works/accounts
+      context: ./packages/server/accounts
     entrypoint: ['/consumer']
     environment:
       APP_ENV: ${APP_ENV:-development}
@@ -278,7 +278,7 @@ services:
 
   transfer-consumer:
     build:
-      context: ./works/transfer
+      context: ./packages/server/transfer
     entrypoint: ['/consumer']
     environment:
       APP_ENV: ${APP_ENV:-development}
@@ -300,7 +300,7 @@ services:
 
   transaction-consumer:
     build:
-      context: ./works/transactions
+      context: ./packages/server/transactions
     entrypoint: ['/consumer']
     environment:
       APP_ENV: ${APP_ENV:-development}

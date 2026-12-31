@@ -4,7 +4,9 @@ _Part of [go.md](./go.md)._
 
 ## Purpose
 
-Defines unit and integration testing patterns for the Go backend. Tests assert observable behaviour, not internal implementation. Cassandra-dependent tests use a real database; Kafka-dependent tests use a real Kafka instance.
+Defines unit and integration testing patterns for the Go backend. Tests assert
+observable behaviour, not internal implementation. Cassandra-dependent tests use
+a real database; Kafka-dependent tests use a real Kafka instance.
 
 ## Test Pyramid
 
@@ -17,7 +19,9 @@ Defines unit and integration testing patterns for the Go backend. Tests assert o
 
 ## Unit Tests
 
-Unit tests use Go's standard `testing` package with `testify` for assertions. External dependencies (repositories, Kafka producers) are mocked using `gomock` or hand-written mocks.
+Unit tests use Go's standard `testing` package with `testify` for assertions.
+External dependencies (repositories, Kafka producers) are mocked using `gomock`
+or hand-written mocks.
 
 ```go
 // internal/services/transfer_service_test.go
@@ -76,14 +80,21 @@ func TestTransferService_InitiateTransfer_InsufficientFunds(t *testing.T) {
 ### Unit test rules
 
 - **Table-driven tests** for multiple cases (see `code-style.md`).
-- **Mock external dependencies** — repositories, Kafka producers, email services.
-- **Test both success and failure paths** — including validation errors, insufficient funds, duplicate idempotency keys.
+- **Mock external dependencies** — repositories, Kafka producers, email
+  services.
+- **Test both success and failure paths** — including validation errors,
+  insufficient funds, duplicate idempotency keys.
 - **Test file naming**: `*_test.go` in the same package as the code under test.
-- **Tests are deterministic** — no randomness, no time-dependent assertions without mocking time.
+- **Tests are deterministic** — no randomness, no time-dependent assertions
+  without mocking time.
 
 ## Integration Tests with Real Cassandra/Kafka
 
-Integration tests run against real Cassandra and Kafka instances — the CI service containers (see [`github-actions.md`](../infrastructure/github-actions.md)) or the local Docker Compose stack. They are marked with `testing.Short()` so they can be skipped in fast CI runs.
+Integration tests run against real Cassandra and Kafka instances — the CI
+service containers (see
+[`github-actions.md`](../infrastructure/github-actions.md)) or the local Docker
+Compose stack. They are marked with `testing.Short()` so they can be skipped in
+fast CI runs.
 
 ```go
 // internal/repositories/account_integration_test.go
@@ -152,11 +163,16 @@ func TestTransferConsumer_IdempotentUnderDuplicateDelivery(t *testing.T) {
 
 ### Integration test rules
 
-- **Cassandra-dependent tests use a real database, not mocks** (CI provides Cassandra service).
-- **Kafka-dependent tests use a real Kafka instance, not mocks** (CI provides Kafka service).
-- **Account isolation and authorisation are always tested negatively** — user A cannot access user B's data.
-- **Consumer tests assume duplicate message delivery** — idempotency is verified under redelivery.
-- **Mark tests that need external services** with `testing.Short()` so they can be skipped deliberately, never silently.
+- **Cassandra-dependent tests use a real database, not mocks** (CI provides
+  Cassandra service).
+- **Kafka-dependent tests use a real Kafka instance, not mocks** (CI provides
+  Kafka service).
+- **Account isolation and authorisation are always tested negatively** — user A
+  cannot access user B's data.
+- **Consumer tests assume duplicate message delivery** — idempotency is verified
+  under redelivery.
+- **Mark tests that need external services** with `testing.Short()` so they can
+  be skipped deliberately, never silently.
 - **Migrations apply cleanly** before integration tests run.
 
 ## Test Organization
@@ -193,11 +209,15 @@ var TestTransfer = Transfer{
 
 ## Rules
 
-- **Tests assert observable behaviour, not internal implementation** — test through public APIs.
-- **Account isolation and authorisation are always tested negatively** — every protected endpoint has a negative test.
-- **Consumer tests assume duplicate message delivery** — idempotency is explicitly verified.
+- **Tests assert observable behaviour, not internal implementation** — test
+  through public APIs.
+- **Account isolation and authorisation are always tested negatively** — every
+  protected endpoint has a negative test.
+- **Consumer tests assume duplicate message delivery** — idempotency is
+  explicitly verified.
 - **Fixtures are synthetic and deterministic** — no random values, no real PII.
-- **Mark tests that need external services** — skipped with `testing.Short()`, never silently skipped.
+- **Mark tests that need external services** — skipped with `testing.Short()`,
+  never silently skipped.
 - **All tests pass in CI** — `go test ./...` is a CI gate.
 
 ## Running Tests
@@ -213,7 +233,7 @@ go test ./...
 go test -cover ./...
 
 # Per-module coverage gate (enforced: ≥ 80%, excludes cmd/, internal/db/, internal/repositories/)
-bash scripts/coverage/backend.sh works/auth
+bash scripts/coverage/backend.sh packages/server/auth
 bash scripts/coverage/backend.sh --all
 
 # Specific package
@@ -224,7 +244,10 @@ go test -v ./internal/services/...
 
 - Go best practices index: [`go.md`](./go.md)
 - Code style: [`code-style.md`](./code-style.md) (table-driven tests)
-- Non-functional requirements: [`NFR-063`](../../01-requirements/non-functional-requirements.md#compliance-and-operational)
-- Testing strategy: [`docs/09-testing-strategy.md`](../../09-testing-strategy.md)
-- CI pipeline: [`docs/08-tech-stack/infrastructure/github-actions.md`](../infrastructure/github-actions.md)
+- Non-functional requirements:
+  [`NFR-063`](../../01-requirements/non-functional-requirements.md#compliance-and-operational)
+- Testing strategy:
+  [`docs/09-testing-strategy.md`](../../09-testing-strategy.md)
+- CI pipeline:
+  [`docs/08-tech-stack/infrastructure/github-actions.md`](../infrastructure/github-actions.md)
 - Planned test: `go test ./...` (CI gate)

@@ -50,9 +50,9 @@ jobs:
         with:
           go-version: '1.22'
           cache: true
-      - run: cd works/${{ matrix.service }} && golangci-lint run
+      - run: cd packages/server/${{ matrix.service }} && golangci-lint run
       - run:
-          cd works/${{ matrix.service }} && go test ./...
+          cd packages/server/${{ matrix.service }} && go test ./...
           -coverprofile=coverage.out
 
   frontend:
@@ -74,10 +74,10 @@ Rules:
 
 - Independent jobs (`backend`, `frontend`) run in parallel; keep them
   independent.
-- The backend job is a **matrix over the independent Go modules** under `works/`
-  (the gateway plus each service, named by its directory: `api-gateway`, `auth`,
-  `accounts`, `transfer`, `transactions`); there is no single Go module at
-  `works/`.
+- The backend job is a **matrix over the independent Go modules** under
+  `packages/server/` (the gateway plus each service, named by its directory:
+  `api-gateway`, `auth`, `accounts`, `transfer`, `transactions`); there is no
+  single Go module at `packages/server/`.
 - Cache dependencies with the built-in `cache:` option (`go`, `pnpm`); pin the
   tool version.
 - `pnpm install --frozen-lockfile` — CI never updates the lock file.
@@ -133,8 +133,8 @@ jobs:
           --health-retries 12
     steps:
       - uses: actions/checkout@v4
-      - run: cd works/${{ matrix.service }} && go run cmd/migrate/main.go
-      - run: cd works/${{ matrix.service }} && go test ./...
+      - run: cd packages/server/${{ matrix.service }} && go run cmd/migrate/main.go
+      - run: cd packages/server/${{ matrix.service }} && go test ./...
 
 Rules:
 

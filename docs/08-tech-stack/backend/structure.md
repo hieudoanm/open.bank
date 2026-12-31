@@ -4,12 +4,14 @@ _Part of [go.md](./go.md)._
 
 ## Purpose
 
-Defines Go project structure, code organization, and dependency injection patterns used across all Open Bank backend services. Each service is independently buildable and deployable.
+Defines Go project structure, code organization, and dependency injection
+patterns used across all Open Bank backend services. Each service is
+independently buildable and deployable.
 
 ## Project Structure
 
 ```text
-works/<service>/
+packages/server/<service>/
 ├── cmd/
 │   ├── api/           # API server entry point (main.go)
 │   ├── consumer/      # Kafka consumer entry point (main.go)
@@ -56,7 +58,8 @@ All business flows follow this layered pattern:
 
 ![Request lifecycle](./svg/request-lifecycle.svg)
 
-**Handlers stay thin** — they bind input, delegate to services, and write responses. They contain no business logic.
+**Handlers stay thin** — they bind input, delegate to services, and write
+responses. They contain no business logic.
 
 ```go
 // internal/api/handlers/transfer.go
@@ -93,7 +96,8 @@ func (s *TransferService) InitiateTransfer(ctx context.Context, req CreateTransf
 }
 ```
 
-**Repositories own CQL queries** — explicit parameterised queries and row mapping only:
+**Repositories own CQL queries** — explicit parameterised queries and row
+mapping only:
 
 ```go
 // internal/repositories/account.go
@@ -105,7 +109,8 @@ func (r *AccountRepository) GetByUserID(ctx context.Context, userID uuid.UUID) (
 
 ### Dependency Injection
 
-Repositories → Services → Handlers → Router (`gin.New()`). Dependencies are constructed in `cmd/api/main.go` and injected downward:
+Repositories → Services → Handlers → Router (`gin.New()`). Dependencies are
+constructed in `cmd/api/main.go` and injected downward:
 
 ```go
 // cmd/api/main.go
@@ -143,12 +148,16 @@ func main() {
 ## Rules
 
 - **Handlers stay thin** — business logic lives in services.
-- **Never import route handlers into business logic** — services know nothing about HTTP.
+- **Never import route handlers into business logic** — services know nothing
+  about HTTP.
 - **Never expose database rows directly as API responses** — map to DTOs first.
 - **Context passed through all call chains** — errors wrapped with `%w`.
-- **No global state except configuration** — connections are pooled and process-scoped.
-- **Each service owns its migrations and schema** — no shared tables between services.
-- **Kubernetes manifests for each service** live under `infrastructure/kubernetes/<service>/`.
+- **No global state except configuration** — connections are pooled and
+  process-scoped.
+- **Each service owns its migrations and schema** — no shared tables between
+  services.
+- **Kubernetes manifests for each service** live under
+  `infrastructure/kubernetes/<service>/`.
 
 ## Cross-references
 
@@ -156,5 +165,7 @@ func main() {
 - Code style: [`code-style.md`](./code-style.md)
 - Error handling: [`error-handling.md`](./error-handling.md)
 - Configuration: [`configuration.md`](./configuration.md)
-- Architecture: [`docs/04-architecture.md`](../../04-architecture.md#5-repository-and-module-boundaries)
-- Planned test: `test_structure` (verifies package dependencies flow in correct direction)
+- Architecture:
+  [`docs/04-architecture.md`](../../04-architecture.md#5-repository-and-module-boundaries)
+- Planned test: `test_structure` (verifies package dependencies flow in correct
+  direction)

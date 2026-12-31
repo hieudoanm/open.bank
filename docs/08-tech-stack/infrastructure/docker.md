@@ -20,7 +20,7 @@ small Dockerfile. The example below is `auth-service`; `api-gateway`,
 shape.
 
 ```dockerfile
-# works/auth/Dockerfile
+# packages/server/auth/Dockerfile
 FROM golang:1.27-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -84,7 +84,7 @@ ENTRYPOINT ["nginx", "-g", "daemon off;"]
 Keep the context small and explicit.
 
 ```dockerignore
-# works/auth/.dockerignore
+# packages/server/auth/.dockerignore
 .git
 **/*_test.go
 coverage.out
@@ -184,7 +184,7 @@ services:
 
   api-gateway:
     build:
-      context: ./works/api-gateway
+      context: ./packages/server/api-gateway
       dockerfile: Dockerfile
     depends_on:
       - auth-service
@@ -196,7 +196,7 @@ services:
 
   auth-service:
     build:
-      context: ./works/auth
+      context: ./packages/server/auth
       dockerfile: Dockerfile
     depends_on:
       cassandra:
@@ -229,15 +229,15 @@ Rules:
   `auth-service`, `account-service`, `transfer-service`, `transaction-service`,
   `account-consumer`, `transfer-consumer`, `transaction-consumer`, `frontend`.
   `account-service`, `transfer-service`, and `transaction-service` follow the
-  `auth-service` shape (build context `./works/<service>`, health-gated
-  `depends_on`, their own keyspace variable).
+  `auth-service` shape (build context `./packages/server/<service>`,
+  health-gated `depends_on`, their own keyspace variable).
 - **Kafka consumers run as their own containers** from the same image, with the
   entry point overridden, e.g.:
 
   ```yaml
   account-consumer:
     build:
-      context: ./works/accounts
+      context: ./packages/server/accounts
     entrypoint: ['/consumer']
     environment:
       - CASSANDRA_HOST=cassandra

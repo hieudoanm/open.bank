@@ -11,7 +11,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - turbo.json
-      - works/**
+      - packages/server/**
       - go.work
       - go.work.sum
     branches:
@@ -23,7 +23,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - turbo.json
-      - works/**
+      - packages/server/**
       - go.work
       - go.work.sum
     branches:
@@ -56,15 +56,15 @@ jobs:
           install: 'go'
       - name: Verify formatting
         run: |
-          cd works/${{ matrix.service }}
+          cd packages/server/${{ matrix.service }}
           test -z "$(gofmt -l .)"
       - name: Vet, build, and test with coverage
         run: |
-          cd works/${{ matrix.service }}
+          cd packages/server/${{ matrix.service }}
           go vet ./...
           go build ./...
           cd "$GITHUB_WORKSPACE"
-          bash scripts/coverage/backend.sh works/${{ matrix.service }}
+          bash scripts/coverage/backend.sh packages/server/${{ matrix.service }}
   frontend:
     runs-on: ubuntu-latest
     steps:

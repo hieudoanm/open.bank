@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Defines synthetic data and test seeds used across all test layers. Test data is synthetic, deterministic, and never contains real financial data or personally identifiable information.
+Defines synthetic data and test seeds used across all test layers. Test data is
+synthetic, deterministic, and never contains real financial data or personally
+identifiable information.
 
 ## 1. Synthetic Data
 
@@ -58,11 +60,13 @@ All test data is synthetic and deterministic:
 ## 2. Rules
 
 - No real financial data.
-- No personally identifiable information (emails are `example.com`, names are synthetic).
+- No personally identifiable information (emails are `example.com`, names are
+  synthetic).
 - Deterministic and reproducible — same seed, same result every time.
 - Clean up after tests (truncate tables, reset offsets).
 - Fixtures are version-controlled alongside test code.
-- Balance changes in fixtures respect financial integrity rules (non-negative balances, compensated debit/credit pairs).
+- Balance changes in fixtures respect financial integrity rules (non-negative
+  balances, compensated debit/credit pairs).
 
 ## 3. Test Seeds
 
@@ -71,7 +75,7 @@ Seed data is loaded before test suites via a seed script:
 ### Seed Script
 
 ```go
-// works/<service>/tests/seeds/seed.go
+// packages/server/<service>/tests/seeds/seed.go
 func SeedTestData(session *gocql.Session) error {
     // Create test accounts
     // Create test users
@@ -82,7 +86,8 @@ func SeedTestData(session *gocql.Session) error {
 
 ### Seed Coverage
 
-- Accounts with initial balances (covering zero, positive, and near-zero balances).
+- Accounts with initial balances (covering zero, positive, and near-zero
+  balances).
 - Users with known credentials (covering valid and invalid login scenarios).
 - Existing transfers in various states (pending, completed, failed).
 - Idempotency keys (covering used, unused, and expired keys).
@@ -96,15 +101,24 @@ func SeedTestData(session *gocql.Session) error {
 ## 4. Cleanup
 
 - **Truncate tables after each test** — each test starts with a clean slate.
-- **Delete test data after test suite completion** — the seed script provides a cleanup function.
-- **Reset Kafka consumer offsets** — consumers start from the beginning of the test topic.
-- **Reset state between tests** — Cassandra has no transactions; reset by truncating tables or deleting the specific rows each test created.
-- **Never leave partial data** — failed tests still trigger cleanup via `defer` or `AfterEach`.
+- **Delete test data after test suite completion** — the seed script provides a
+  cleanup function.
+- **Reset Kafka consumer offsets** — consumers start from the beginning of the
+  test topic.
+- **Reset state between tests** — Cassandra has no transactions; reset by
+  truncating tables or deleting the specific rows each test created.
+- **Never leave partial data** — failed tests still trigger cleanup via `defer`
+  or `AfterEach`.
 
 ## Cross-references
 
-- Testing strategy: [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
-- Test data management: [`05-test-data-management.md`](./05-test-data-management.md)
-- Backend testing: [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
-- Frontend testing: [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
-- Planned test: `test_fixtures` (verifies fixtures load cleanly and cleanup works)
+- Testing strategy:
+  [`09-testing-strategy.md`](../09-testing-strategy.md#2-test-layers)
+- Test data management:
+  [`05-test-data-management.md`](./05-test-data-management.md)
+- Backend testing:
+  [`docs/08-tech-stack/backend/testing.md`](../08-tech-stack/backend/testing.md)
+- Frontend testing:
+  [`docs/08-tech-stack/frontend/testing/vitest.md`](../08-tech-stack/frontend/testing/vitest.md)
+- Planned test: `test_fixtures` (verifies fixtures load cleanly and cleanup
+  works)
