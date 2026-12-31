@@ -10,10 +10,12 @@ assets/
 │   ├── svg/    # canonical SVG sources (logo, favicon, square, og)
 │   └── png/    # rendered PNGs — generated, do not edit by hand
 ├── svg-to-png.sh    # every */svg/*.svg -> sibling */png/*.png (rsvg-convert)
-├── sync-assets.sh   # branding SVGs + landing images -> packages/landing/public
-└── *.png/*.svg      # landing page images (dashboard.png, logo-light.svg,
-                     # transactions.png) — masters copied to public/ by sync-assets.sh
+└── sync-assets.sh   # branding SVGs -> packages/landing/public
 ```
+
+Product screenshots are not mastered here — they are captured deterministically
+from the real application by `packages/apps/cross/tauri/e2e/screenshots.mjs`
+into `packages/apps/cross/tauri/screenshots/`.
 
 ## Brand mark
 
