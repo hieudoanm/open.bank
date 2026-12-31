@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - account-consumer.yaml
+  - account-service.yaml
+  - api-gateway.yaml
+  - auth-service.yaml
+  - autoscaling.yaml
+  - frontend.yaml
+  - ingress.yaml
+  - migrations.yaml
+  - namespace.yaml
+  - networkpolicy.yaml
+  - platform-config.yaml
+  - transaction-consumer.yaml
+  - transaction-service.yaml
+  - transfer-consumer.yaml
+  - transfer-service.yaml

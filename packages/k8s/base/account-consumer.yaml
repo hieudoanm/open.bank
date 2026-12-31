@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-consumer
+  namespace: openbank
+  labels: { app: account-consumer }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: account-consumer }
+  template:
+    metadata:
+      labels: { app: account-consumer }
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8080'
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: account-consumer
+          image: ghcr.io/hieudoanm/open.bank.go/account-service:IMAGE_TAG
+          imagePullPolicy: IfNotPresent
+          command: ['/consumer']
+
+          env:
+            - name: APP_ENV
+              valueFrom:
+                { configMapKeyRef: { name: platform-config, key: app_env } }
+            - name: KAFKA_BROKERS
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: kafka_brokers },
+                }
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: account_keyspace
+            - name: JWT_PUBLIC_KEY_PEM
+              valueFrom:
+                secretKeyRef: { name: openbank-secrets, key: jwt_public_key }
+          resources:
+            requests: { cpu: '100m', memory: '256Mi' }
+            limits: { cpu: '500m', memory: '512Mi' }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }

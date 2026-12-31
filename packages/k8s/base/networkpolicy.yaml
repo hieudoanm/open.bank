@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: openbank
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-openbank
+  namespace: openbank
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # ingress controller traffic into gateway and frontend
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: ingress-nginx }
+    # east-west traffic inside the namespace
+    - from:
+        - podSelector: {}
+  egress:
+    # DNS resolution
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # east-west traffic inside the namespace
+    - to:
+        - podSelector: {}
+    # managed Cassandra and Kafka outside the namespace
+    - ports:
+        - { protocol: TCP, port: 9042 }
+        - { protocol: TCP, port: 9092 }

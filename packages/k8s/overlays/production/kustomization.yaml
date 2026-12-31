@@ -1,0 +1,37 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: openbank
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      environment: production
+    includeSelectors: false
+
+# Image tags are pinned to the commit SHA by the deploy pipeline — never
+# 'latest'. The CI/GitOps controller rewrites newTag before applying.
+images:
+  - name: ghcr.io/hieudoanm/open.bank.go/api-gateway
+    newTag: GIT_SHA
+  - name: ghcr.io/hieudoanm/open.bank.go/auth-service
+    newTag: GIT_SHA
+  - name: ghcr.io/hieudoanm/open.bank.go/account-service
+    newTag: GIT_SHA
+  - name: ghcr.io/hieudoanm/open.bank.go/transfer-service
+    newTag: GIT_SHA
+  - name: ghcr.io/hieudoanm/open.bank.go/transaction-service
+    newTag: GIT_SHA
+  - name: ghcr.io/hieudoanm/open.bank.go/frontend
+    newTag: GIT_SHA
+
+patches:
+  - target:
+      kind: Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: bank.example.com
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: bank.example.com

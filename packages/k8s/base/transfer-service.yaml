@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transfer-service
+  namespace: openbank
+  labels: { app: transfer-service }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: transfer-service }
+  template:
+    metadata:
+      labels: { app: transfer-service }
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8083'
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: transfer-service
+          image: ghcr.io/hieudoanm/open.bank.go/transfer-service:IMAGE_TAG
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8083 }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8083 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8083 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          env:
+            - name: APP_ENV
+              valueFrom:
+                { configMapKeyRef: { name: platform-config, key: app_env } }
+            - name: KAFKA_BROKERS
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: kafka_brokers },
+                }
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: transfer_keyspace
+            - name: JWT_PUBLIC_KEY_PEM
+              valueFrom:
+                secretKeyRef: { name: openbank-secrets, key: jwt_public_key }
+          resources:
+            requests: { cpu: '100m', memory: '256Mi' }
+            limits: { cpu: '500m', memory: '512Mi' }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transfer-service
+  namespace: openbank
+  labels: { app: transfer-service }
+spec:
+  selector: { app: transfer-service }
+  ports:
+    - name: http
+      port: 8083
+      targetPort: 8083

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: openbank
+data:
+  app_env: production
+  cassandra_host: cassandra.cassandra.svc.cluster.local
+  kafka_brokers: kafka.kafka.svc.cluster.local:9092
+---
+# Secret values are synced from the cloud secret manager (External Secrets
+# Operator or Secrets Store CSI) — never committed. Expected keys:
+#   jwt_private_key  (auth service only)
+#   jwt_public_key   (all services)
+# This placeholder documents the contract; the real Secret is cluster-managed.

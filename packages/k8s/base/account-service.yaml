@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service
+  namespace: openbank
+  labels: { app: account-service }
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: account-service }
+  template:
+    metadata:
+      labels: { app: account-service }
+      annotations:
+        prometheus.io/scrape: 'true'
+        prometheus.io/port: '8082'
+    spec:
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: account-service
+          image: ghcr.io/hieudoanm/open.bank.go/account-service:IMAGE_TAG
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8082 }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8082 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8082 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          env:
+            - name: APP_ENV
+              valueFrom:
+                { configMapKeyRef: { name: platform-config, key: app_env } }
+            - name: KAFKA_BROKERS
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: kafka_brokers },
+                }
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: account_keyspace
+            - name: JWT_PUBLIC_KEY_PEM
+              valueFrom:
+                secretKeyRef: { name: openbank-secrets, key: jwt_public_key }
+          resources:
+            requests: { cpu: '100m', memory: '256Mi' }
+            limits: { cpu: '500m', memory: '512Mi' }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: account-service
+  namespace: openbank
+  labels: { app: account-service }
+spec:
+  selector: { app: account-service }
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082

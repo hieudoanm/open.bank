@@ -1,0 +1,135 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: auth-migrate
+  namespace: openbank
+  labels: { app: auth-migrate }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: ghcr.io/hieudoanm/open.bank.go/auth-service:IMAGE_TAG
+          command: ['/migrate']
+          env:
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: auth_keyspace
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: account-migrate
+  namespace: openbank
+  labels: { app: account-migrate }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: ghcr.io/hieudoanm/open.bank.go/account-service:IMAGE_TAG
+          command: ['/migrate']
+          env:
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: account_keyspace
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: transfer-migrate
+  namespace: openbank
+  labels: { app: transfer-migrate }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: ghcr.io/hieudoanm/open.bank.go/transfer-service:IMAGE_TAG
+          command: ['/migrate']
+          env:
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: transfer_keyspace
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: transaction-migrate
+  namespace: openbank
+  labels: { app: transaction-migrate }
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: migrate
+          image: ghcr.io/hieudoanm/open.bank.go/transaction-service:IMAGE_TAG
+          command: ['/migrate']
+          env:
+            - name: CASSANDRA_HOST
+              valueFrom:
+                {
+                  configMapKeyRef:
+                    { name: platform-config, key: cassandra_host },
+                }
+            - name: CASSANDRA_KEYSPACE
+              value: transaction_keyspace
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ['ALL'] }
