@@ -28,18 +28,18 @@ const (
 	selectTokenHashesByUser  = `SELECT token_hash FROM refresh_tokens_by_user WHERE user_id = ?`
 	revokeAllRefreshTokens   = `UPDATE refresh_tokens SET revoked_at = ? WHERE token_hash = ?`
 	refreshTokenByHash       = `SELECT token_hash, user_id, account_id, email, expires_at, revoked_at, created_at FROM refresh_tokens WHERE token_hash = ?`
-	revokeRefreshToken       = `UPDATE refresh_tokens SET revoked_at = ? WHERE token_hash = ? IF revoked_at IS NULL`
+	revokeRefreshToken       = `UPDATE refresh_tokens SET revoked_at = ? WHERE token_hash = ? IF revoked_at = null`
 )
 
 func (r *RefreshTokenRepository) Insert(ctx context.Context, tokenHash string, userID uuid.UUID, accountID uuid.UUID, email string, expiresAt time.Time) error {
 	now := time.Now().UTC()
-	if err := r.session.Query(insertRefreshTokenByUser, userID, tokenHash, expiresAt, nil, now, refreshTokenTTLSeconds).
+	if err := r.session.Query(insertRefreshTokenByUser, gocql.UUID(userID), tokenHash, expiresAt, nil, now, refreshTokenTTLSeconds).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
 		Exec(); err != nil {
 		return fmt.Errorf("index refresh token by user: %w", err)
 	}
-	return r.session.Query(insertRefreshToken, tokenHash, userID, accountID, email, expiresAt, nil, now, refreshTokenTTLSeconds).
+	return r.session.Query(insertRefreshToken, tokenHash, gocql.UUID(userID), gocql.UUID(accountID), email, expiresAt, nil, now, refreshTokenTTLSeconds).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
 		Exec()
@@ -47,17 +47,20 @@ func (r *RefreshTokenRepository) Insert(ctx context.Context, tokenHash string, u
 
 func (r *RefreshTokenRepository) GetByHash(ctx context.Context, tokenHash string) (*models.RefreshToken, error) {
 	var rt models.RefreshToken
+	var userID, accountID gocql.UUID
 	var revokedAt *time.Time
 	err := r.session.Query(refreshTokenByHash, tokenHash).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
-		Scan(&rt.TokenHash, &rt.UserID, &rt.AccountID, &rt.Email, &rt.ExpiresAt, &revokedAt, &rt.CreatedAt)
+		Scan(&rt.TokenHash, &userID, &accountID, &rt.Email, &rt.ExpiresAt, &revokedAt, &rt.CreatedAt)
 	if err != nil {
 		if err == gocql.ErrNotFound {
 			return nil, errors.ErrInvalidRefreshToken
 		}
 		return nil, fmt.Errorf("get refresh token: %w", err)
 	}
+	rt.UserID = uuid.UUID(userID)
+	rt.AccountID = uuid.UUID(accountID)
 	rt.RevokedAt = revokedAt
 	return &rt, nil
 }
@@ -68,7 +71,7 @@ func (r *RefreshTokenRepository) Revoke(ctx context.Context, tokenHash string) e
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
 		SerialConsistency(gocql.Serial).
-		ScanCAS()
+		MapScanCAS(make(map[string]any))
 	if err != nil {
 		return fmt.Errorf("revoke refresh token: %w", err)
 	}
@@ -82,7 +85,7 @@ func (r *RefreshTokenRepository) Revoke(ctx context.Context, tokenHash string) e
 // when a rotated (already-revoked) token is presented again, which indicates
 // possible token theft; the whole family is invalidated as a precaution.
 func (r *RefreshTokenRepository) RevokeAllForUser(ctx context.Context, userID uuid.UUID) error {
-	iter := r.session.Query(selectTokenHashesByUser, userID).
+	iter := r.session.Query(selectTokenHashesByUser, gocql.UUID(userID)).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).Iter()
 	var hashes []string

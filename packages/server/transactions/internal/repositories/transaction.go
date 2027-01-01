@@ -40,6 +40,13 @@ const (
 	insertAudit = `INSERT INTO audit_events (service, day, timestamp, event_id, actor_user_id, action, resource_type, resource_id, correlation_id, metadata) VALUES ('transaction', ?, ?, ?, null, ?, 'transaction', ?, ?, ?)`
 )
 
+func cqlUUIDValue(id *uuid.UUID) any {
+	if id == nil {
+		return nil
+	}
+	return gocql.UUID(*id)
+}
+
 // ListByAccount returns up to params.Limit transactions for an account, newest
 // first, ordered by (created_at, transaction_id) descending.
 func (r *TransactionRepository) ListByAccount(ctx context.Context, accountID uuid.UUID, params ListParams) ([]models.Transaction, error) {
@@ -47,21 +54,28 @@ func (r *TransactionRepository) ListByAccount(ctx context.Context, accountID uui
 		iter *gocql.Iter
 	)
 	if params.AfterCreatedAt != nil && params.AfterTransactionID != nil {
-		iter = r.session.Query(selectTransactionsAfter, accountID, *params.AfterCreatedAt, *params.AfterTransactionID, params.Limit).
+		iter = r.session.Query(selectTransactionsAfter, gocql.UUID(accountID), *params.AfterCreatedAt, gocql.UUID(*params.AfterTransactionID), params.Limit).
 			WithContext(ctx).Consistency(gocql.Quorum).Iter()
 	} else {
-		iter = r.session.Query(selectTransactionsFirstPage, accountID, params.Limit).
+		iter = r.session.Query(selectTransactionsFirstPage, gocql.UUID(accountID), params.Limit).
 			WithContext(ctx).Consistency(gocql.Quorum).Iter()
 	}
 
 	var out []models.Transaction
 	for {
 		var t models.Transaction
-		var transferID *uuid.UUID
-		if !iter.Scan(&t.AccountID, &t.CreatedAt, &t.TransactionID, &transferID, &t.Type, &t.AmountCents, &t.CounterpartyAccountID, &t.Status) {
+		var accountID, transactionID, counterpartyAccountID gocql.UUID
+		var transferID *gocql.UUID
+		if !iter.Scan(&accountID, &t.CreatedAt, &transactionID, &transferID, &t.Type, &t.AmountCents, &counterpartyAccountID, &t.Status) {
 			break
 		}
-		t.TransferID = transferID
+		t.AccountID = uuid.UUID(accountID)
+		t.TransactionID = uuid.UUID(transactionID)
+		t.CounterpartyAccountID = uuid.UUID(counterpartyAccountID)
+		if transferID != nil {
+			id := uuid.UUID(*transferID)
+			t.TransferID = &id
+		}
 		out = append(out, t)
 	}
 	if err := iter.Close(); err != nil {
@@ -71,11 +85,11 @@ func (r *TransactionRepository) ListByAccount(ctx context.Context, accountID uui
 }
 
 func (r *TransactionRepository) InsertTransaction(ctx context.Context, t models.Transaction) error {
-	var transferID *uuid.UUID
+	var transferID any
 	if t.TransferID != nil {
-		transferID = t.TransferID
+		transferID = cqlUUIDValue(t.TransferID)
 	}
-	if err := r.session.Query(insertTransaction, t.AccountID, t.CreatedAt, t.TransactionID, transferID, t.Type, t.AmountCents, t.CounterpartyAccountID, t.Status).
+	if err := r.session.Query(insertTransaction, gocql.UUID(t.AccountID), t.CreatedAt, gocql.UUID(t.TransactionID), transferID, t.Type, t.AmountCents, gocql.UUID(t.CounterpartyAccountID), t.Status).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert transaction: %w", err)
 	}
@@ -83,7 +97,7 @@ func (r *TransactionRepository) InsertTransaction(ctx context.Context, t models.
 }
 
 func (r *TransactionRepository) UpdateStatus(ctx context.Context, accountID uuid.UUID, createdAt time.Time, transactionID uuid.UUID, status string) error {
-	if err := r.session.Query(updateStatus, status, accountID, createdAt, transactionID).
+	if err := r.session.Query(updateStatus, status, gocql.UUID(accountID), createdAt, gocql.UUID(transactionID)).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("update transaction status: %w", err)
 	}
@@ -94,9 +108,10 @@ func (r *TransactionRepository) UpdateStatus(ctx context.Context, accountID uuid
 // movement has not been projected yet.
 func (r *TransactionRepository) FindMovement(ctx context.Context, transferID uuid.UUID, movement string) (*models.TransferMovement, error) {
 	var m models.TransferMovement
-	err := r.session.Query(selectMovement, transferID, movement).
+	var transactionID, accountID gocql.UUID
+	err := r.session.Query(selectMovement, gocql.UUID(transferID), movement).
 		WithContext(ctx).Consistency(gocql.Quorum).
-		Scan(&m.TransactionID, &m.AccountID, &m.CreatedAt)
+		Scan(&transactionID, &accountID, &m.CreatedAt)
 	if err != nil {
 		if err == gocql.ErrNotFound {
 			return nil, nil
@@ -105,19 +120,24 @@ func (r *TransactionRepository) FindMovement(ctx context.Context, transferID uui
 	}
 	m.TransferID = transferID
 	m.Movement = movement
+	m.TransactionID = uuid.UUID(transactionID)
+	m.AccountID = uuid.UUID(accountID)
 	return &m, nil
 }
 
 func (r *TransactionRepository) ListMovements(ctx context.Context, transferID uuid.UUID) ([]models.TransferMovement, error) {
-	iter := r.session.Query(selectMovementsByTx, transferID).
+	iter := r.session.Query(selectMovementsByTx, gocql.UUID(transferID)).
 		WithContext(ctx).Consistency(gocql.Quorum).Iter()
 	var out []models.TransferMovement
 	for {
 		var m models.TransferMovement
-		if !iter.Scan(&m.Movement, &m.TransactionID, &m.AccountID, &m.CreatedAt) {
+		var transactionID, accountID gocql.UUID
+		if !iter.Scan(&m.Movement, &transactionID, &accountID, &m.CreatedAt) {
 			break
 		}
 		m.TransferID = transferID
+		m.TransactionID = uuid.UUID(transactionID)
+		m.AccountID = uuid.UUID(accountID)
 		out = append(out, m)
 	}
 	if err := iter.Close(); err != nil {
@@ -127,7 +147,7 @@ func (r *TransactionRepository) ListMovements(ctx context.Context, transferID uu
 }
 
 func (r *TransactionRepository) UpsertMovement(ctx context.Context, m models.TransferMovement) error {
-	if err := r.session.Query(upsertMovement, m.TransferID, m.Movement, m.TransactionID, m.AccountID, m.CreatedAt).
+	if err := r.session.Query(upsertMovement, gocql.UUID(m.TransferID), m.Movement, gocql.UUID(m.TransactionID), gocql.UUID(m.AccountID), m.CreatedAt).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("upsert movement: %w", err)
 	}
@@ -135,7 +155,7 @@ func (r *TransactionRepository) UpsertMovement(ctx context.Context, m models.Tra
 }
 
 func (r *TransactionRepository) WriteAudit(ctx context.Context, ev models.AuditEvent) error {
-	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, ev.EventID, ev.Action, ev.ResourceID, ev.CorrelationID, ev.Metadata).
+	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, gocql.UUID(ev.EventID), ev.Action, gocql.UUID(ev.ResourceID), ev.CorrelationID, ev.Metadata).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert audit event: %w", err)
 	}

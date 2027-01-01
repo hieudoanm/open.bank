@@ -44,8 +44,8 @@ func NewTransferRepository(session *gocql.Session) *TransferRepository {
 func (r *TransferRepository) ReserveIdempotency(ctx context.Context, key string, transferID uuid.UUID, requestHash string) (bool, uuid.UUID, error) {
 	now := time.Now().UTC()
 	expiresAt := now.Add(idempotencyTTL)
-	applied, err := r.session.Query(insertIdempotencyPending, key, transferID, requestHash, expiresAt, now, int(idempotencyTTL.Seconds())).
-		WithContext(ctx).Consistency(gocql.Quorum).SerialConsistency(gocql.LocalSerial).ScanCAS()
+	applied, err := r.session.Query(insertIdempotencyPending, key, gocql.UUID(transferID), requestHash, expiresAt, now, int(idempotencyTTL.Seconds())).
+		WithContext(ctx).Consistency(gocql.Quorum).SerialConsistency(gocql.LocalSerial).MapScanCAS(make(map[string]any))
 	if err != nil {
 		return false, uuid.Nil, fmt.Errorf("reserve idempotency: %w", err)
 	}
@@ -53,7 +53,7 @@ func (r *TransferRepository) ReserveIdempotency(ctx context.Context, key string,
 		return true, transferID, nil
 	}
 
-	var existingResourceID uuid.UUID
+	var existingResourceID gocql.UUID
 	var existingHash string
 	if err := r.session.Query(selectIdempotency, key).WithContext(ctx).Consistency(gocql.Quorum).Scan(&existingResourceID, &existingHash); err != nil {
 		if err == gocql.ErrNotFound {
@@ -64,11 +64,11 @@ func (r *TransferRepository) ReserveIdempotency(ctx context.Context, key string,
 	if existingHash != requestHash {
 		return false, uuid.Nil, errors.ErrIdempotencyKeyExists
 	}
-	return false, existingResourceID, nil
+	return false, uuid.UUID(existingResourceID), nil
 }
 
 func (r *TransferRepository) Create(ctx context.Context, t *models.Transfer) error {
-	if err := r.session.Query(insertTransfer, t.ID, t.SourceAccountID, t.DestAccountID, t.AmountCents, t.Status, t.IdempotencyKey, t.CorrelationID, t.CreatedAt, t.UpdatedAt).
+	if err := r.session.Query(insertTransfer, gocql.UUID(t.ID), gocql.UUID(t.SourceAccountID), gocql.UUID(t.DestAccountID), t.AmountCents, t.Status, t.IdempotencyKey, t.CorrelationID, t.CreatedAt, t.UpdatedAt).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert transfer: %w", err)
 	}
@@ -79,7 +79,7 @@ func (r *TransferRepository) Create(ctx context.Context, t *models.Transfer) err
 }
 
 func (r *TransferRepository) insertLookup(ctx context.Context, accountID uuid.UUID, t *models.Transfer, direction string, counterparty uuid.UUID) error {
-	if err := r.session.Query(insertByAccount, accountID, t.ID, direction, counterparty, t.AmountCents, t.Status, t.CorrelationID, t.CreatedAt, t.UpdatedAt).
+	if err := r.session.Query(insertByAccount, gocql.UUID(accountID), gocql.UUID(t.ID), direction, gocql.UUID(counterparty), t.AmountCents, t.Status, t.CorrelationID, t.CreatedAt, t.UpdatedAt).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert transfers_by_account: %w", err)
 	}
@@ -89,11 +89,11 @@ func (r *TransferRepository) insertLookup(ctx context.Context, accountID uuid.UU
 // Delete removes a pending transfer and its lookup rows, and releases the
 // idempotency marker. Used to roll back when publishing to Kafka fails.
 func (r *TransferRepository) Delete(ctx context.Context, t *models.Transfer) error {
-	if err := r.session.Query(deleteTransfer, t.ID).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
+	if err := r.session.Query(deleteTransfer, gocql.UUID(t.ID)).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("delete transfer: %w", err)
 	}
 	for _, accountID := range []uuid.UUID{t.SourceAccountID, t.DestAccountID} {
-		if err := r.session.Query(deleteByAccount, accountID, t.ID).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
+		if err := r.session.Query(deleteByAccount, gocql.UUID(accountID), gocql.UUID(t.ID)).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 			return fmt.Errorf("delete transfers_by_account: %w", err)
 		}
 	}
@@ -105,15 +105,19 @@ func (r *TransferRepository) Delete(ctx context.Context, t *models.Transfer) err
 
 func (r *TransferRepository) FindByID(ctx context.Context, transferID uuid.UUID) (*models.Transfer, error) {
 	var t models.Transfer
+	var id, sourceAccountID, destAccountID gocql.UUID
 	var failureReason *string
-	err := r.session.Query(selectTransfer, transferID).WithContext(ctx).Consistency(gocql.Quorum).Scan(
-		&t.ID, &t.SourceAccountID, &t.DestAccountID, &t.AmountCents, &t.Status, &t.IdempotencyKey, &t.CorrelationID, &t.CreatedAt, &t.UpdatedAt, &failureReason)
+	err := r.session.Query(selectTransfer, gocql.UUID(transferID)).WithContext(ctx).Consistency(gocql.Quorum).Scan(
+		&id, &sourceAccountID, &destAccountID, &t.AmountCents, &t.Status, &t.IdempotencyKey, &t.CorrelationID, &t.CreatedAt, &t.UpdatedAt, &failureReason)
 	if err != nil {
 		if err == gocql.ErrNotFound {
 			return nil, errors.ErrTransferNotFound
 		}
 		return nil, fmt.Errorf("find transfer: %w", err)
 	}
+	t.ID = uuid.UUID(id)
+	t.SourceAccountID = uuid.UUID(sourceAccountID)
+	t.DestAccountID = uuid.UUID(destAccountID)
 	if failureReason != nil {
 		t.FailureReason = *failureReason
 	}
@@ -126,8 +130,8 @@ func (r *TransferRepository) FindByID(ctx context.Context, transferID uuid.UUID)
 // saga steps idempotent under at-least-once delivery.
 func (r *TransferRepository) Transition(ctx context.Context, t *models.Transfer, fromStatus, toStatus string, failureReason *string) (bool, error) {
 	now := time.Now().UTC()
-	applied, err := r.session.Query(transitionStatus, toStatus, failureReason, now, t.ID, fromStatus).
-		WithContext(ctx).Consistency(gocql.Quorum).SerialConsistency(gocql.LocalSerial).ScanCAS()
+	applied, err := r.session.Query(transitionStatus, toStatus, failureReason, now, gocql.UUID(t.ID), fromStatus).
+		WithContext(ctx).Consistency(gocql.Quorum).SerialConsistency(gocql.LocalSerial).MapScanCAS(make(map[string]any))
 	if err != nil {
 		return false, fmt.Errorf("transition transfer: %w", err)
 	}
@@ -135,7 +139,7 @@ func (r *TransferRepository) Transition(ctx context.Context, t *models.Transfer,
 		return false, nil
 	}
 	for _, accountID := range []uuid.UUID{t.SourceAccountID, t.DestAccountID} {
-		if err := r.session.Query(updateByAccount, toStatus, failureReason, now, accountID, t.ID).
+		if err := r.session.Query(updateByAccount, toStatus, failureReason, now, gocql.UUID(accountID), gocql.UUID(t.ID)).
 			WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 			return false, fmt.Errorf("update transfers_by_account status: %w", err)
 		}
@@ -144,7 +148,7 @@ func (r *TransferRepository) Transition(ctx context.Context, t *models.Transfer,
 }
 
 func (r *TransferRepository) WriteAudit(ctx context.Context, ev models.AuditEvent) error {
-	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, ev.EventID, ev.Action, ev.ResourceID, ev.CorrelationID, ev.Metadata).
+	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, gocql.UUID(ev.EventID), ev.Action, gocql.UUID(ev.ResourceID), ev.CorrelationID, ev.Metadata).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert audit event: %w", err)
 	}

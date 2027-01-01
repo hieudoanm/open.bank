@@ -37,7 +37,7 @@ func (r *UserRepository) Create(ctx context.Context, email string, accountID uui
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
 		SerialConsistency(gocql.Serial).
-		ScanCAS()
+		MapScanCAS(make(map[string]any))
 	if err != nil {
 		return nil, fmt.Errorf("check email uniqueness: %w", err)
 	}
@@ -67,7 +67,7 @@ func (r *UserRepository) Create(ctx context.Context, email string, accountID uui
 // registration when the provisioning event cannot be published, so the email is
 // freed for a clean retry.
 func (r *UserRepository) Delete(ctx context.Context, userID uuid.UUID, email string) error {
-	if err := r.session.Query(deleteUser, userID).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
+	if err := r.session.Query(deleteUser, gocql.UUID(userID)).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("delete user: %w", err)
 	}
 	if err := r.session.Query(deleteEmail, email).WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
@@ -77,7 +77,7 @@ func (r *UserRepository) Delete(ctx context.Context, userID uuid.UUID, email str
 }
 
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*models.User, error) {
-	var userID uuid.UUID
+	var userID gocql.UUID
 	if err := r.session.Query(selectUserIDByEmail, email).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
@@ -87,33 +87,43 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*models
 		}
 		return nil, fmt.Errorf("find user id by email: %w", err)
 	}
-	return r.FindByID(ctx, userID)
+	return r.FindByID(ctx, uuid.UUID(userID))
 }
 
 func (r *UserRepository) FindByID(ctx context.Context, userID uuid.UUID) (*models.User, error) {
 	var u models.User
+	var id, accountID gocql.UUID
 	var createdAt, updatedAt time.Time
-	err := r.session.Query(selectByID, userID).
+	err := r.session.Query(selectByID, gocql.UUID(userID)).
 		WithContext(ctx).
 		Consistency(gocql.Quorum).
-		Scan(&u.ID, &u.Email, &u.AccountID, &u.PasswordHash, &createdAt, &updatedAt)
+		Scan(&id, &u.Email, &accountID, &u.PasswordHash, &createdAt, &updatedAt)
 	if err != nil {
 		if err == gocql.ErrNotFound {
 			return nil, errors.ErrInvalidCredentials
 		}
 		return nil, fmt.Errorf("find user by id: %w", err)
 	}
+	u.ID = uuid.UUID(id)
+	u.AccountID = uuid.UUID(accountID)
 	u.CreatedAt = createdAt
 	u.UpdatedAt = updatedAt
 	return &u, nil
 }
 
 func (r *UserRepository) WriteAudit(ctx context.Context, ev models.AuditEvent) error {
-	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, ev.EventID, ev.ActorUserID, ev.Action, ev.ResourceType, ev.ResourceID, ev.CorrelationID, ev.Metadata).
+	if err := r.session.Query(insertAudit, ev.Day, ev.Timestamp, gocql.UUID(ev.EventID), cqlUUIDValue(ev.ActorUserID), ev.Action, ev.ResourceType, gocql.UUID(ev.ResourceID), ev.CorrelationID, ev.Metadata).
 		WithContext(ctx).Consistency(gocql.Quorum).Exec(); err != nil {
 		return fmt.Errorf("insert audit event: %w", err)
 	}
 	return nil
+}
+
+func cqlUUIDValue(id *uuid.UUID) any {
+	if id == nil {
+		return nil
+	}
+	return gocql.UUID(*id)
 }
 
 func newUUID() uuid.UUID {
