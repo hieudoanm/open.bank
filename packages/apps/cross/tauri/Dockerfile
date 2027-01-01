@@ -8,7 +8,7 @@ ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 ARG VITE_API_BASE=""
 ENV VITE_API_BASE=${VITE_API_BASE}
 COPY package.json pnpm-lock.yaml* ./
-RUN corepack enable && pnpm install --no-frozen-lockfile
+RUN npm install --global pnpm@12.31.0 && pnpm install --no-frozen-lockfile
 COPY . .
 RUN pnpm build
 
