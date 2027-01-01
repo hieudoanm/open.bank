@@ -24,8 +24,8 @@ on:
 
 concurrency:
   group:
-    ci-cross-tauri-${ github.workflow }-${ github.event.pull_request.number ||
-    github.ref }
+    ci-cross-tauri-${{ github.workflow }}-${{ github.event.pull_request.number
+    || github.ref }}
   cancel-in-progress: true
 
 jobs:
