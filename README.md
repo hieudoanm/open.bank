@@ -1,6 +1,6 @@
 # open.bank
 
-[![CI](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank/actions/workflows/ci.yaml?branch=master)
+[![CI](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci.yaml?branch=master)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 Topics: `banking`, `microservices`, `go`, `event-driven`, `nextjs`
@@ -11,7 +11,7 @@ built as an event-driven microservices system.
 
 ![open.bank — a full-stack banking application](assets/branding/png/og.png)
 
-**Live demo:** <https://hieudoanm.github.io/open.bank/>
+**Live demo:** <https://hieudoanm.github.io/open.bank.go/>
 
 ## Screenshots
 

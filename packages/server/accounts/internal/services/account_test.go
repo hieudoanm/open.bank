@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	apperrors "github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/models"
+	apperrors "github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/models"
 )
 
 type fakeAccountStore struct {

@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	applierrors "github.com/hieudoanm/open.bank/packages/server/transfer/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/models"
+	applierrors "github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/models"
 )
 
 func TestInitiateTransferRejectsMissingIdempotencyKey(t *testing.T) {

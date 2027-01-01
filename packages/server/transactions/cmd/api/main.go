@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/api"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/api/handlers"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/api/middleware"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/core/auth"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/core/config"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/db"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/repositories"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/services"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/api"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/api/handlers"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/api/middleware"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/db"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/repositories"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/services"
 )
 
 func main() {

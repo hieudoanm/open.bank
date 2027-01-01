@@ -12,9 +12,9 @@ const nextConfig: NextConfig = {
   },
   output: 'export',
   trailingSlash: true,
-  // GitHub Pages project site lives under /open.bank/
-  basePath: NODE_ENV === 'production' ? '/open.bank' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/open.bank' : '',
+  // GitHub Pages project site lives under /open.bank.go/
+  basePath: NODE_ENV === 'production' ? '/open.bank.go' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.bank.go' : '',
   images: { unoptimized: true },
 };
 

@@ -1,4 +1,4 @@
-module github.com/hieudoanm/open.bank/packages/server/transfer
+module github.com/hieudoanm/open.bank.go/packages/server/transfer
 
 go 1.27.5
 

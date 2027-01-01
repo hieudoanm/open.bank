@@ -16,8 +16,8 @@ See [AGENTS.md](AGENTS.md) for contributor conventions.
 ## Setup
 
 ```bash
-git clone https://github.com/hieudoanm/open.bank.git
-cd open.bank
+git clone https://github.com/hieudoanm/open.bank.go.git
+cd open.bank.go
 docker compose up
 ```
 

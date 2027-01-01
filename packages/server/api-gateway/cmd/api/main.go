@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hieudoanm/open.bank/packages/server/api-gateway/internal/api"
-	"github.com/hieudoanm/open.bank/packages/server/api-gateway/internal/api/middleware"
-	"github.com/hieudoanm/open.bank/packages/server/api-gateway/internal/core/auth"
-	"github.com/hieudoanm/open.bank/packages/server/api-gateway/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/api-gateway/internal/api"
+	"github.com/hieudoanm/open.bank.go/packages/server/api-gateway/internal/api/middleware"
+	"github.com/hieudoanm/open.bank.go/packages/server/api-gateway/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/api-gateway/internal/core/config"
 )
 
 func main() {

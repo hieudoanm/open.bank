@@ -55,7 +55,7 @@ jobs:
             exit 0
           fi
           git fetch --depth=1 origin "${{ github.event.before }}"
-          if git diff --name-only "${{ github.event.before }}" HEAD | grep -q '^packages/landing/'; then
+          if grep -q '^packages/landing/' <<< "$(git diff --name-only "${{ github.event.before }}" HEAD)"; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -67,13 +67,13 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
       - name: Typecheck
-        run: pnpm --filter @open.bank/landing typecheck
+        run: pnpm --filter @open.bank.go/landing typecheck
       - name: Lint
-        run: pnpm --filter @open.bank/landing lint
+        run: pnpm --filter @open.bank.go/landing lint
       - name: Test
-        run: pnpm --filter @open.bank/landing test:coverage
+        run: pnpm --filter @open.bank.go/landing test:coverage
       - name: Build
-        run: pnpm --filter @open.bank/landing build
+        run: pnpm --filter @open.bank.go/landing build
       - name: Upload Pages artifact
         if:
           github.ref == 'refs/heads/master' && steps.changes.outputs.changed ==

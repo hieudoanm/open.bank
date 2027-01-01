@@ -1,7 +1,7 @@
 /* TEAM */
 Project: Open Bank — Instant transfers, no waiting
-Site: https://hieudoanm.github.io/open.bank/
-Source: https://github.com/hieudoanm/open.bank
+Site: https://hieudoanm.github.io/open.bank.go/
+Source: https://github.com/hieudoanm/open.bank.go
 
 /* SITE */
 Last update: 2026/11/08

@@ -5,7 +5,7 @@ description = "Open Bank desktop"
 authors = ["hieudoanm"]
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/hieudoanm/open.bank"
+repository = "https://github.com/hieudoanm/open.bank.go"
 
 [lib]
 name = "openbank_lib"

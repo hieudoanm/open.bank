@@ -11,9 +11,9 @@ topology, and Kubernetes/Terraform for cloud deployment.
 
 ## Pages
 
-- [Landing page](https://hieudoanm.github.io/open.bank/)
+- [Landing page](https://hieudoanm.github.io/open.bank.go/)
 
 ## Source
 
-- Repository: https://github.com/hieudoanm/open.bank
+- Repository: https://github.com/hieudoanm/open.bank.go
 - Documentation: `docs/` in the repository (normative product and architecture docs)

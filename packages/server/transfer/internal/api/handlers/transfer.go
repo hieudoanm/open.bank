@@ -9,8 +9,8 @@ import (
 	"regexp"
 
 	"github.com/gin-gonic/gin"
-	applierrors "github.com/hieudoanm/open.bank/packages/server/transfer/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/models"
+	applierrors "github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/models"
 )
 
 var idempotencyKeyPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,255}$`)

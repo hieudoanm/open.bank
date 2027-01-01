@@ -1,4 +1,4 @@
-module github.com/hieudoanm/open.bank/packages/server/api-gateway
+module github.com/hieudoanm/open.bank.go/packages/server/api-gateway
 
 go 1.27.5
 

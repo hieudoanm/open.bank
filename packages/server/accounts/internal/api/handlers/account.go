@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	applierrors "github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/models"
+	applierrors "github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/models"
 )
 
 // BalanceService fetches an account balance for its owner.

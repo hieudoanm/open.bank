@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/models"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/models"
 	"github.com/segmentio/kafka-go"
 )
 

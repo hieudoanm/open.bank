@@ -7,11 +7,11 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/consumer"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/config"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/db"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/producer"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/repositories"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/consumer"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/db"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/producer"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/repositories"
 )
 
 func main() {

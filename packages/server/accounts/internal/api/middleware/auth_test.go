@@ -14,7 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/auth"
 )
 
 func newTestKeyManager(t *testing.T) (*auth.KeyManager, *rsa.PrivateKey) {

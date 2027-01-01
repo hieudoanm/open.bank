@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/core/auth"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/core/errors"
 )
 
 type AuthMiddleware struct {

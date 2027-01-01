@@ -1,4 +1,4 @@
-module github.com/hieudoanm/open.bank/packages/server/transactions
+module github.com/hieudoanm/open.bank.go/packages/server/transactions
 
 go 1.27.5
 

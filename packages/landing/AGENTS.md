@@ -4,8 +4,8 @@
 
 Landing page for Open Bank. Next.js 16 (App Router) static-export site +
 Tailwind CSS v4 + DaisyUI 5, deployed to GitHub Pages at
-`https://hieudoanm.github.io/open.bank/` (project site —
-`basePath: "/open.bank"`, `assetPrefix` likewise in production).
+`https://hieudoanm.github.io/open.bank.go/` (project site —
+`basePath: "/open.bank.go"`, `assetPrefix` likewise in production).
 
 ## Commands
 
@@ -34,7 +34,7 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
   `open-bank-light`/`open-bank-dark` themes.
 - `public/` — `favicon.*`, `logo*.svg`, `og.png`, `dashboard.png`,
   `transactions.png`, `robots.txt`, `sitemap.xml`, `humans.txt`, `llms.txt`,
-  served under `/open.bank/` in production. The image files are synced from
+  served under `/open.bank.go/` in production. The image files are synced from
   repo-root `assets/` by `assets/sync-assets.sh` — edit the masters there, not
   in `public/`.
 
@@ -43,7 +43,7 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 - Keep `output: "export"` in `next.config.ts` — the site must build to static
   HTML in `out/`; no server features, no API routes, no `next/image`
   optimization (screenshots are plain `<img>`).
-- `basePath`/`assetPrefix` are `/open.bank` in production only (`''` in dev —
+- `basePath`/`assetPrefix` are `/open.bank.go` in production only (`''` in dev —
   see `next.config.ts`); `next/link` and metadata get it automatically, raw
   asset URLs must include it (see `BASE` in `page.tsx`, `LOGO` in `layout.tsx`).
 - Themes are `open-bank-light` and `open-bank-dark` (dark default);
@@ -66,10 +66,10 @@ pnpm run test:coverage  # vitest + v8, 80% thresholds enforced
 ## Validation
 
 ```bash
-pnpm --filter @open.bank/landing typecheck
-pnpm --filter @open.bank/landing lint
-pnpm --filter @open.bank/landing test
-pnpm --filter @open.bank/landing build   # inspect out/ for /open.bank/ paths
+pnpm --filter @open.bank.go/landing typecheck
+pnpm --filter @open.bank.go/landing lint
+pnpm --filter @open.bank.go/landing test
+pnpm --filter @open.bank.go/landing build   # inspect out/ for /open.bank.go/ paths
 ```
 
 Keep test coverage at or above 80% for new and changed code.

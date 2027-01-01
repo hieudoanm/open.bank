@@ -7,10 +7,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/consumer"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/core/config"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/db"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/repositories"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/consumer"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/db"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/repositories"
 )
 
 func main() {

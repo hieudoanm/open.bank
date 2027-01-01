@@ -5,15 +5,15 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/api"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/api/handlers"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/api/middleware"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/core/auth"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/core/config"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/db"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/producer"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/repositories"
-	"github.com/hieudoanm/open.bank/packages/server/transfer/internal/services"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/api"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/api/handlers"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/api/middleware"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/db"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/producer"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/repositories"
+	"github.com/hieudoanm/open.bank.go/packages/server/transfer/internal/services"
 )
 
 func main() {

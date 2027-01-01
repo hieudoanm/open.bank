@@ -1,9 +1,9 @@
-# @open.bank/landing
+# @open.bank.go/landing
 
-Landing page for [Open Bank](https://github.com/hieudoanm/open.bank) — "Instant
-transfers, no waiting". Next.js 16 static export + Tailwind CSS v4 + DaisyUI,
-deployed to GitHub Pages at <https://hieudoanm.github.io/open.bank/>
-(`basePath: /open.bank` in production).
+Landing page for [Open Bank](https://github.com/hieudoanm/open.bank.go) —
+"Instant transfers, no waiting". Next.js 16 static export + Tailwind CSS v4 +
+DaisyUI, deployed to GitHub Pages at <https://hieudoanm.github.io/open.bank.go/>
+(`basePath: /open.bank.go` in production).
 
 ## Commands
 

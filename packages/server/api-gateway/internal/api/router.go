@@ -12,7 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/api-gateway/internal/api/middleware"
+	"github.com/hieudoanm/open.bank.go/packages/server/api-gateway/internal/api/middleware"
 )
 
 var logger = slog.New(slog.NewJSONHandler(os.Stdout, nil))

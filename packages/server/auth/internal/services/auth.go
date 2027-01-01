@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/core/auth"
-	applierrors "github.com/hieudoanm/open.bank/packages/server/auth/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/core/security"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/models"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/auth"
+	applierrors "github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/security"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/models"
 )
 
 const (

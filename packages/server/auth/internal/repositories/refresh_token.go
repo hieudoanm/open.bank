@@ -7,8 +7,8 @@ import (
 
 	"github.com/apache/cassandra-gocql-driver/v2"
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/models"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/models"
 )
 
 type RefreshTokenRepository struct {

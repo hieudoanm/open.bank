@@ -1,4 +1,4 @@
-module github.com/hieudoanm/open.bank/packages/server/accounts
+module github.com/hieudoanm/open.bank.go/packages/server/accounts
 
 go 1.27.5
 

@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/models"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/models"
 	"github.com/segmentio/kafka-go"
 )
 

@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/models"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/models"
 )
 
 // AccountStore is the persistence dependency for account records.

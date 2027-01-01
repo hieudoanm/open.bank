@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	applierrors "github.com/hieudoanm/open.bank/packages/server/auth/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/services"
+	applierrors "github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/services"
 )
 
 type fakeService struct {

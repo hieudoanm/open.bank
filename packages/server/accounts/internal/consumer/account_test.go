@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	apperrors "github.com/hieudoanm/open.bank/packages/server/accounts/internal/core/errors"
-	"github.com/hieudoanm/open.bank/packages/server/accounts/internal/models"
+	apperrors "github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/core/errors"
+	"github.com/hieudoanm/open.bank.go/packages/server/accounts/internal/models"
 	"github.com/segmentio/kafka-go"
 )
 

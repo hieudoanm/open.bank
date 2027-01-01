@@ -6,13 +6,13 @@ import (
 	"time"
 
 	"github.com/apache/cassandra-gocql-driver/v2"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/api"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/api/handlers"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/core/auth"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/core/config"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/producer"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/repositories"
-	"github.com/hieudoanm/open.bank/packages/server/auth/internal/services"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/api"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/api/handlers"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/auth"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/core/config"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/producer"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/repositories"
+	"github.com/hieudoanm/open.bank.go/packages/server/auth/internal/services"
 )
 
 func main() {

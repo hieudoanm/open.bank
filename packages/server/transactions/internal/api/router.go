@@ -8,8 +8,8 @@ import (
 	gocql "github.com/apache/cassandra-gocql-driver/v2"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/api/handlers"
-	"github.com/hieudoanm/open.bank/packages/server/transactions/internal/api/middleware"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/api/handlers"
+	"github.com/hieudoanm/open.bank.go/packages/server/transactions/internal/api/middleware"
 )
 
 var logger = slog.New(slog.NewJSONHandler(os.Stdout, nil))

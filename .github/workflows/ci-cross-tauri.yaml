@@ -74,7 +74,7 @@ jobs:
           - macos-latest
           - macos-26-intel
           - ubuntu-latest
-          - ubuntu-26.04-arm
+          - ubuntu-24.04-arm
           - windows-latest
           - windows-11-arm
     steps:
@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           case "${{ matrix.os }}" in
-            ubuntu-26.04-arm) triple=aarch64-unknown-linux-gnu ;;
+            ubuntu-24.04-arm) triple=aarch64-unknown-linux-gnu ;;
             *) triple=x86_64-unknown-linux-gnu ;;
           esac
           shopt -s nullglob
