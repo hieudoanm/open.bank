@@ -1,6 +1,6 @@
 # open.bank
 
-[![CI](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci.yaml?branch=master)
+[![CI](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci-server.yaml/badge.svg?branch=master)](https://github.com/hieudoanm/open.bank.go/actions/workflows/ci-server.yaml?branch=master)
 [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 Topics: `banking`, `microservices`, `go`, `event-driven`, `nextjs`
